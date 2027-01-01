@@ -57,6 +57,8 @@ Proposal.
 - **Files:** the server downloads the result when the task succeeds. Tripo deletes it after about 7 days.
 - **Failure:** save the Tripo task ID immediately, so a server restart can continue the job. Do not repeat
   a create request automatically after a timeout, because that can charge the user twice.
+- **Retry:** the user starts it and confirms the cost again. It continues from the failed step. Reading the
+  status or a file can use `readWithRetry`.
 
 **Limits.** JPEG or PNG, 20 MB. Prompt up to 1,024 characters. The face limit stays at 100,000, because
 rigging rejects more. Tripo recommends 20,000 faces or more.
@@ -70,7 +72,8 @@ rigging rejects more. Tripo recommends 20,000 faces or more.
 
 - [x] The shape and the texture are separate runs, each with its own cost review.
 - [x] Add texture is available only after the shape is finished.
-- [x] Generating the shape again clears the old texture, rig and animation.
+- [x] Generating the shape again clears the old texture. Rigs and animations stay, because they
+  belong to a model in the list.
 - [x] Shape and texture together cost the same as Tripo's price for both at once.
 - [ ] The shape has no texture, and the texture step keeps the same shape.
 - [ ] Each of the three input cases makes a model.

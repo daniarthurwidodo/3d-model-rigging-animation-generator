@@ -25,6 +25,7 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 ## Small fixes
 
 - [ ] Replace the SVG sample image with a PNG. Tripo does not accept SVG.
+- [ ] Let the user remove or rename models in the list.
 - [ ] Ask before Reset, when results cost real money.
 - [ ] Remove `@adonisjs/auth` if it is still unused. Lucid is unused now, but PRD 03 needs it.
 - [ ] Load large frontend packages only when needed. The two main files are about 500 kB with gzip.
@@ -44,4 +45,6 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 
 - [x] Node canvas with three tabs ([01](docs/prd/01-node-canvas.md))
 - [x] Shape first, then texture, in mock mode ([03](docs/prd/03-3d-model-generation.md))
+- [x] Choose or upload a model in Rigging and Animation, in mock mode ([01](docs/prd/01-node-canvas.md))
+- [x] Retry from the failed step, in mock mode ([01](docs/prd/01-node-canvas.md))
 - [x] Cost review with prices from the server ([02](docs/prd/02-cost-review.md))

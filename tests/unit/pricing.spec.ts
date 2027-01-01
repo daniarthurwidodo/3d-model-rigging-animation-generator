@@ -43,8 +43,9 @@ test.group('priceRun', () => {
 })
 
 test.group('fetchBalanceCents', () => {
-  const respond = (body: unknown, status = 200) =>
-    (async () => new Response(JSON.stringify(body), { status })) as typeof fetch
+  const respond = (body: unknown, status = 200) => ({
+    fetchFn: (async () => new Response(JSON.stringify(body), { status })) as typeof fetch,
+  })
 
   test('reads credits as whole cents', async ({ assert }) => {
     assert.equal(await fetchBalanceCents('key', respond({ data: { balance: 123.75 } })), 123)

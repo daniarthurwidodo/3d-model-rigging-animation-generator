@@ -26,8 +26,11 @@ it shows a mock balance.
 
 1. **3D model:** choose an image, describe a change if you want one, and generate the shape. If the shape is
    good, add the texture.
-2. **Rigging:** add a skeleton to the model.
-3. **Animation:** choose up to 5 animations.
+2. **Rigging:** choose a model or upload one, and add a skeleton.
+3. **Animation:** choose a rigged model and up to 5 animations.
+
+If a step fails, select Retry. Finished steps are kept and are not charged again. To try this in mock mode, open
+<http://localhost:3333/?fail=rig>.
 
 Drag between ports to connect nodes. Select a link and press Delete to remove it.
 

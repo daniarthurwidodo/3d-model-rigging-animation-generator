@@ -14,7 +14,10 @@ export const NODE_STATUS = {
   RUNNING: 'running',
   DONE: 'done',
   SKIPPED: 'skipped',
+  /** The step did not start, because something is missing. */
   ERROR: 'error',
+  /** The step ran and failed. The run can continue from here. */
+  FAILED: 'failed',
 } as const
 export type NodeStatus = (typeof NODE_STATUS)[keyof typeof NODE_STATUS]
 
@@ -37,10 +40,13 @@ export function hasResult(states: NodeStates, stage: Stage): boolean {
   return states[STAGE_SPECS[stage].result]?.status === NODE_STATUS.DONE
 }
 
-/** For a new run: later stages were built from the result that is about to be replaced. */
+/** For a new run: later stages of the tab were built from the result that will be replaced. */
 export function clearStagesFrom(states: NodeStates, stage: Stage): NodeStates {
-  const firstCleared = STAGE_ORDER.indexOf(stage)
-  return keepStates(states, (kind) => STAGE_ORDER.indexOf(NODE_SPECS[kind].stage) < firstCleared)
+  const { tab } = STAGE_SPECS[stage]
+  const cleared = getTabStages(tab).filter(
+    (other) => STAGE_ORDER.indexOf(other) >= STAGE_ORDER.indexOf(stage)
+  )
+  return keepStates(states, (kind) => !cleared.includes(NODE_SPECS[kind].stage))
 }
 
 /** For an edit: the finished result stays usable, because an edit does not change it. */
@@ -62,4 +68,18 @@ export function getTabActions(states: NodeStates, tab: Tab): { next: Stage; repe
   const stages = getTabStages(tab)
   const next = stages.find((stage) => !hasResult(states, stage)) ?? stages[stages.length - 1]
   return { next, repeat: stages.slice(0, stages.indexOf(next)) }
+}
+
+function getKinds(states: NodeStates, stage: Stage, status: NodeStatus): NodeKind[] {
+  const kinds = Object.keys(states) as NodeKind[]
+  return kinds.filter((kind) => NODE_SPECS[kind].stage === stage && states[kind]?.status === status)
+}
+
+export function hasFailed(states: NodeStates, stage: Stage): boolean {
+  return getKinds(states, stage, NODE_STATUS.FAILED).length > 0
+}
+
+/** The steps that a retry keeps. Empty when the last run did not fail. */
+export function getFinishedSteps(states: NodeStates, stage: Stage): NodeKind[] {
+  return hasFailed(states, stage) ? getKinds(states, stage, NODE_STATUS.DONE) : []
 }

@@ -15,6 +15,9 @@ next person time. Keep entries short. Correct or remove entries that are no long
   before paying for animations.
 - **Shape first, then texture.** Tripo has no free 3D preview. Separate runs cost the same in total ($0.20 and
   $0.10 on H3.1), and a bad shape costs $0.10 less.
+- **Tabs do not depend on each other.** Rigging and Animation use a model from a list, at the developer's request.
+- **Retry is manual for paid steps.** Only requests that read data are repeated automatically, because a repeated
+  create request can charge twice.
 - **A prompt with an image edits the image first.** Tripo's H series image-to-model has no prompt field.
 - **The look is minimal:** Ant Design, Remix Icon, Barlow and Asap Regular, neutral colors, light and dark mode.
 
@@ -31,4 +34,5 @@ next person time. Keep entries short. Correct or remove entries that are no long
 - **Failed test import:** when a test file cannot be imported, `node ace test` can print the error and not exit.
   Stop it and fix the import.
 - **Tripo docs disagree about WebP:** the upload page lists only JPEG and PNG, so the app accepts only those.
+- **Tripo animates only a task ID**, not a file. A character that was rigged in another tool must be rigged again.
 - **Tripo upload tokens** expire after about 1 hour. Upload the image just before you use it.

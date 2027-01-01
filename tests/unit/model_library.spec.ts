@@ -12,7 +12,9 @@ import { MOCK_SETTINGS } from './fixtures.js'
 const MEGABYTE = 1024 * 1024
 
 test.group('model library', () => {
-  test('a finished texture makes a model, and a finished rig makes a rigged model', ({ assert }) => {
+  test('a finished texture makes a model, and a finished rig makes a rigged model', ({
+    assert,
+  }) => {
     const run = { models: SAMPLE_MODELS, settings: MOCK_SETTINGS }
     const model = createResult({ ...run, stage: STAGE.TEXTURE })
     const rigged = createResult({ ...run, stage: STAGE.RIG })

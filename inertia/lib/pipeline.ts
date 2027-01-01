@@ -7,7 +7,7 @@ export const STAGE = {
 } as const
 export type Stage = (typeof STAGE)[keyof typeof STAGE]
 
-/** Each stage uses the result of the one before it. */
+/** From first to last. Later stages can use the results of earlier ones. */
 export const STAGE_ORDER: Stage[] = [STAGE.SHAPE, STAGE.TEXTURE, STAGE.RIG, STAGE.ANIMATION]
 
 export const TAB = { MODEL: 'model', RIG: 'rig', ANIMATION: 'animation' } as const
@@ -185,7 +185,7 @@ interface StageSpec {
   title: string
   action: string
   result: NodeKind
-  /** The node that takes in the result of the stage in `needs`. */
+  /** Set when a stage continues from another stage in the same tab. `source` takes in its result. */
   source?: NodeKind
   needs?: Stage
 }
@@ -210,16 +210,12 @@ export const STAGE_SPECS: Record<Stage, StageSpec> = {
     title: 'Rig',
     action: 'Generate rig',
     result: NODE_KIND.RIG_PREVIEW,
-    source: NODE_KIND.MODEL_SOURCE,
-    needs: STAGE.TEXTURE,
   },
   animation: {
     tab: TAB.ANIMATION,
     title: 'Animation',
     action: 'Generate animation',
     result: NODE_KIND.ANIMATION_PREVIEW,
-    source: NODE_KIND.RIG_SOURCE,
-    needs: STAGE.RIG,
   },
 }
 
@@ -244,6 +240,8 @@ export interface PipelineSettings {
   image: { url: string; name: string }
   prompt: { text: string }
   generate: { modelVersion: ModelVersion; faceLimit: number }
+  modelSource: { modelId: string | null }
+  rigSource: { modelId: string | null }
   animate: { presets: string[] }
 }
 
@@ -251,6 +249,8 @@ export interface RunRequest {
   stage: Stage
   links: Link[]
   settings: PipelineSettings
+  /** Steps of a failed run that do not have to run again. */
+  finishedSteps?: NodeKind[]
 }
 
 export interface RunStep {
@@ -315,6 +315,8 @@ function isLinked(links: Link[], target: NodeKind, port: string): boolean {
 
 type SettingsCheck = (settings: PipelineSettings, links: Link[]) => string | null
 
+const CHOOSE_MODEL = 'Choose a model.'
+
 const SETTINGS_CHECKS: Partial<Record<NodeKind, SettingsCheck>> = {
   image: ({ image }) => (image.url ? null : 'Choose an image.'),
   prompt: (settings, links) => {
@@ -327,6 +329,8 @@ const SETTINGS_CHECKS: Partial<Record<NodeKind, SettingsCheck>> = {
     const isValid = Number.isInteger(faceLimit) && faceLimit > 0 && faceLimit <= MAX_FACES
     return isValid ? null : `Face limit must be from 1 to ${MAX_FACES.toLocaleString('en-US')}.`
   },
+  modelSource: ({ modelSource }) => (modelSource.modelId ? null : CHOOSE_MODEL),
+  rigSource: ({ rigSource }) => (rigSource.modelId ? null : CHOOSE_MODEL),
   animate: ({ animate: { presets } }) => {
     const isValid = presets.length > 0 && presets.length <= MAX_ANIMATIONS
     return isValid ? null : `Choose 1 to ${MAX_ANIMATIONS} animations.`
@@ -342,7 +346,7 @@ function findProblem(kind: NodeKind, links: Link[], settings: PipelineSettings):
 }
 
 /** Only nodes that lead to the result of the stage run. Image editing is skipped when there is no prompt. */
-export function planRun({ stage, links, settings }: RunRequest): RunPlan {
+export function planRun({ stage, links, settings, finishedSteps = [] }: RunRequest): RunPlan {
   const kinds = collectUpstream(STAGE_SPECS[stage].result, links).filter(
     (kind) => NODE_SPECS[kind].stage === stage
   )
@@ -351,7 +355,8 @@ export function planRun({ stage, links, settings }: RunRequest): RunPlan {
     const message = findProblem(kind, links, settings)
     return message ? [{ kind, message }] : []
   })
-  const steps = kinds.map((kind) => ({
+  const unfinished = kinds.filter((kind) => !finishedSteps.includes(kind))
+  const steps = unfinished.map((kind) => ({
     kind,
     isSkipped:
       (kind === NODE_KIND.EDIT_IMAGE && !canEdit) ||

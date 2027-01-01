@@ -52,5 +52,7 @@ export const MOCK_SETTINGS: PipelineSettings = {
   image: { url: '/sample-character.svg', name: 'Sample character' },
   prompt: { text: '' },
   generate: { modelVersion: 'H3.1', faceLimit: 50_000 },
+  modelSource: { modelId: null },
+  rigSource: { modelId: null },
   animate: { presets: ['walk'] },
 }

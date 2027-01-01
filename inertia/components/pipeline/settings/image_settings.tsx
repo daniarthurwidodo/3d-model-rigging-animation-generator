@@ -11,7 +11,7 @@ export function ImageSettings() {
     <>
       <img className="node-image" src={image.url} alt={image.name} draggable={false} />
       <Upload
-        className="image-upload"
+        className="full-width-upload"
         accept={ACCEPTED_IMAGE_TYPES.join(',')}
         showUploadList={false}
         beforeUpload={(file) => {

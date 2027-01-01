@@ -12,6 +12,8 @@ const MAX_NAME_LENGTH = 255
 const MAX_URL_LENGTH = 2048
 
 const nodeKind = () => vine.enum(Object.values(NODE_KIND))
+const modelSource = () =>
+  vine.object({ modelId: vine.string().maxLength(MAX_NAME_LENGTH).nullable() })
 
 /** Checks the shape only. planRun checks the limits, and only for the stage that runs. */
 export const estimateValidator = vine.compile(
@@ -26,6 +28,7 @@ export const estimateValidator = vine.compile(
         })
       )
       .maxLength(MAX_LINKS),
+    finishedSteps: vine.array(nodeKind()).maxLength(Object.keys(NODE_KIND).length).optional(),
     settings: vine.object({
       image: vine.object({
         url: vine.string().maxLength(MAX_URL_LENGTH),
@@ -37,6 +40,8 @@ export const estimateValidator = vine.compile(
         modelVersion: vine.enum(MODEL_VERSIONS),
         faceLimit: vine.number().withoutDecimals(),
       }),
+      modelSource: modelSource(),
+      rigSource: modelSource(),
       animate: vine.object({
         presets: vine.array(vine.enum(ANIMATION_PRESETS)).distinct(),
       }),

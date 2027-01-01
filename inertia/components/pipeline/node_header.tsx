@@ -43,6 +43,7 @@ const STATUS_VIEWS: Record<NodeStatus, { label: string; Icon: RemixiconComponent
   done: { label: 'Done', Icon: RiCheckLine },
   skipped: { label: 'Skipped', Icon: RiSkipForwardLine },
   error: { label: 'Fix this', Icon: RiErrorWarningLine },
+  failed: { label: 'Failed', Icon: RiErrorWarningLine },
 }
 
 interface NodeHeaderProps {

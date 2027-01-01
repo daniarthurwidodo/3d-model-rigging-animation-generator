@@ -1,4 +1,4 @@
-import { RiResetLeftLine, RiSparklingLine } from '@remixicon/react'
+import { RiRefreshLine, RiResetLeftLine, RiSparklingLine } from '@remixicon/react'
 import { Button } from 'antd'
 import { CostDialog } from '~/components/cost/cost_dialog'
 import { StageTabs } from '~/components/stage_tabs'
@@ -9,6 +9,8 @@ import { STAGE_SPECS } from '~/lib/pipeline'
 export function Toolbar() {
   const run = usePipelineRun()
   const { isRunning, next, repeat, review } = run
+
+  const NextIcon = run.isRetry ? RiRefreshLine : RiSparklingLine
 
   return (
     <header className="toolbar">
@@ -30,11 +32,11 @@ export function Toolbar() {
       ))}
       <Button
         type="primary"
-        icon={<RiSparklingLine size={ICON_SIZE} />}
+        icon={<NextIcon size={ICON_SIZE} />}
         onClick={() => review(next)}
         disabled={isRunning}
       >
-        {isRunning ? 'Generating…' : STAGE_SPECS[next].action}
+        {isRunning ? 'Generating…' : run.nextAction}
       </Button>
       <CostDialog
         stage={run.reviewStage}

@@ -8,6 +8,7 @@ import {
 } from '@xyflow/react'
 import { create } from 'zustand'
 import { MOCK_EDGES, MOCK_NODES, MOCK_SETTINGS } from '~/lib/mock_pipeline'
+import { SAMPLE_MODELS, SOURCE_NODES, type LibraryModel } from '~/lib/model_library'
 import { clearStepsOf, type NodeState, type NodeStates } from '~/lib/node_states'
 import {
   canConnect,
@@ -24,6 +25,7 @@ interface PipelineState {
   edges: Edge[]
   settings: PipelineSettings
   nodeStates: NodeStates
+  models: LibraryModel[]
   isRunning: boolean
   activeTab: Tab
   changeNodes: (changes: NodeChangeset) => void
@@ -33,6 +35,7 @@ interface PipelineState {
     kind: K,
     patch: Partial<PipelineSettings[K]>
   ) => void
+  addModel: (model: LibraryModel) => void
   setNodeStates: (nodeStates: NodeStates) => void
   setNodeState: (kind: NodeKind, nodeState: NodeState) => void
   setIsRunning: (isRunning: boolean) => void
@@ -54,9 +57,10 @@ const INITIAL_STATE = {
   isRunning: false,
 }
 
-export const usePipelineStore = create<PipelineState>((set) => ({
+export const usePipelineStore = create<PipelineState>((set, get) => ({
   ...INITIAL_STATE,
   activeTab: TAB.MODEL,
+  models: SAMPLE_MODELS,
   changeNodes: (changes) => set((state) => ({ nodes: changes.applyTo(state.nodes) })),
   changeEdges: (changes) =>
     set((state) => {
@@ -83,6 +87,10 @@ export const usePipelineStore = create<PipelineState>((set) => ({
       settings: { ...state.settings, [kind]: { ...state.settings[kind], ...patch } },
       nodeStates: clearEditedStage(state.nodeStates, kind),
     })),
+  addModel: (model) => {
+    set((state) => ({ models: [...state.models, model] }))
+    get().updateSettings(SOURCE_NODES[model.type], { modelId: model.id })
+  },
   setNodeStates: (nodeStates) => set({ nodeStates }),
   setNodeState: (kind, nodeState) =>
     set((state) => ({ nodeStates: { ...state.nodeStates, [kind]: nodeState } })),
