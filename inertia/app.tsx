@@ -1,9 +1,7 @@
-/// <reference path="../../adonisrc.ts" />
-/// <reference path="../../config/inertia.ts" />
-
 import '@fontsource/asap/latin-400.css'
 import '@fontsource/barlow/latin-400.css'
-import '../css/app.css'
+import './css/app.css'
+import type { ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createInertiaApp } from '@inertiajs/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
@@ -16,8 +14,10 @@ createInertiaApp({
 
   title: (title) => `${title} - ${appName}`,
 
-  resolve: (name) => {
-    return resolvePageComponent(`../pages/${name}.tsx`, import.meta.glob('../pages/**/*.tsx'))
+  resolve: async (name) => {
+    const pages = import.meta.glob<{ default: ComponentType }>('./pages/**/*.tsx')
+    const page = await resolvePageComponent(`./pages/${name}.tsx`, pages)
+    return page.default
   },
 
   setup({ el, App, props }) {

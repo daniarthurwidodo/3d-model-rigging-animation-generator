@@ -62,11 +62,14 @@ npm run lint
 npm run build
 ```
 
+On a fresh clone, run the tests or the build once before the type checks. They generate `.adonisjs/`, which is not
+in Git.
+
 For UI changes, also run `npm run dev` and check <http://localhost:3333> in light and dark mode.
 
 ## Stack
 
-AdonisJS 6, Inertia, React 19, Vite 6, TypeScript, zustand, TanStack Query, React Flow 13, Ant Design 6, Remix
+AdonisJS 7, Inertia 3, React 19, Vite 8, TypeScript, zustand, TanStack Query, React Flow 13, Ant Design 6, Remix
 Icon, plain CSS, Japa.
 
 - Inertia picks the pages. Do not add `react-router`.

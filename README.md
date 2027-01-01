@@ -8,7 +8,7 @@ step is a visible node, and you see the cost before you pay. It uses the [Tripo 
 
 ## Start
 
-Needs Node.js and npm. Developed with Node.js 26.
+Needs Node.js 24 or later and npm. Developed with Node.js 26.
 
 ```sh
 npm install

@@ -65,7 +65,6 @@ rigging rejects more. Tripo recommends 20,000 faces or more.
 
 **Open questions.**
 
-- Upgrade to AdonisJS 7 first? See `BACKLOG.md`.
 - The sample image is an SVG, which Tripo does not accept. Replace it with a PNG?
 
 ## Acceptance criteria

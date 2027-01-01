@@ -23,8 +23,10 @@ next person time. Keep entries short. Correct or remove entries that are no long
 
 ## Traps
 
-- **Package versions:** the starter kit has Vite 6, so `@vitejs/plugin-react` stays on version 4.
-  `@adonisjs/inertia` 3 needs `@inertiajs/react` 2. Newer versions broke the build or the types.
+- **Package versions:** upgrade these together: `@adonisjs/inertia` 5, `@inertiajs/react` 3, `@adonisjs/vite` 6,
+  Vite 8 and `@vitejs/plugin-react` 6. TypeScript stays on 5.9, because AdonisJS 7 does not support version 7.
+- **AdonisJS 7 upgrade guide:** `tsconfig.inertia.json` and `@tuyau/core` were not needed here. Page names in
+  `inertia.render` are type-checked, but page props are not.
 - **React Flow 13:** change handlers receive a changeset (`changes.applyTo(nodes)`), `colorMode` is now
   `forceColorMode`, and `fitView` padding is in pixels.
 - **Empty strings:** the AdonisJS body parser changes `""` to `null`. The prompt validator allows `null` for this
