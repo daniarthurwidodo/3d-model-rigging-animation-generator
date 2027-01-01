@@ -16,7 +16,7 @@ export function PipelineNode({ id }: NodeProps) {
       <NodePorts kind={kind} />
       <div className="node-body nodrag">
         <ConfigProvider componentDisabled={isLocked}>
-          <Settings />
+          <Settings kind={kind} />
         </ConfigProvider>
         <ErrorMessage message={message} />
       </div>

@@ -1,109 +1,125 @@
 # AGENTS.md
 
-Instructions for coding agents that work in this repository.
+Rules for coding agents in this repository.
 
-## Product
+## Read first
 
-A web app that makes game-ready 3D characters from an image and an optional prompt. The user sees each
-step as a node: image, prompt, edit image, generate 3D, rig check, rig, animate, preview. The user must
-confirm the cost before any paid step starts.
+| File | Use it for |
+|---|---|
+| `docs/prd/` | What a feature must do. Read its PRD before you change the feature. |
+| `BACKLOG.md` | What to do next, and open decisions |
+| `MEMORY.md` | Past decisions and known traps. Read it before you change packages or configuration. |
+| `README.md` | Setup and use |
 
-Status:
+If the code and a document disagree, tell the developer. Do not silently follow one of them.
 
-- Done: node canvas, cost estimate, cost dialog.
-- Mocked: the run itself. The balance is also mocked when `TRIPO_API_KEY` is empty.
-- Not built: Tripo generation, saved jobs, file storage, 3D preview, GLB and FBX download.
+## Never
+
+- Never start a real Tripo task, or anything else that spends credits, without the developer's approval.
+- Never call the real Tripo API from a test.
+- Never send `TRIPO_API_KEY` to the browser, a log or a commit.
+- Never trust a price from the browser. The server calculates it.
+- Never commit or push unless the developer asks. Ask for the commit message and use it exactly.
+
+## Workflow
+
+1. Read the PRD. If the request has more than one reasonable meaning, ask.
+2. For larger work, show a short plan with a check for each step, and wait for approval.
+3. Build it with TDD.
+4. Run all checks.
+5. Update the documents:
+   - PRD: check the criteria that you tested. Change the text if the behavior changed.
+   - `BACKLOG.md`: move finished work, and add problems that you found but did not fix.
+   - `MEMORY.md`: add lasting decisions and surprises only.
+6. Report what you did, what you tested and what you did not test.
+
+## Test-driven development
+
+Use TDD for every change to behavior: rules, prices, validation, services and API clients.
+
+1. **Red.** Write one small test for the next behavior. Run it. Make sure that it fails because the behavior is
+   missing, not because of a typo.
+2. **Green.** Write the least code that makes it pass.
+3. **Refactor.** Clean up with all tests green. Do not add behavior.
+4. Repeat.
+
+- For a bug, first write a test that reproduces it.
+- Test results through public functions, not internal details.
+- Put logic in `inertia/lib/` or `app/services/`, where tests need no browser.
+- Pass a fake `fetch` to API clients, as in `tests/unit/pricing.spec.ts`.
+- Do not skip, weaken or delete a failing test to get a green run.
+- There is no component test setup. Check markup and styles in a browser.
+
+## Checks
+
+All must pass before you finish. They do not depend on each other, so you can run them at the same time.
+
+```sh
+node ace test unit              # one file: --files="pricing"
+npm run typecheck               # backend and tests
+npx tsc --noEmit -p inertia     # frontend, not covered by the command above
+npm run lint
+npm run build
+```
+
+For UI changes, also run `npm run dev` and check <http://localhost:3333> in light and dark mode.
 
 ## Stack
 
-AdonisJS 6, Inertia, React 19, Vite, TypeScript, zustand, TanStack Query, React Flow 13
-(`@xyflow/react`), Ant Design 6, Remix Icon (`@remixicon/react`), plain CSS, Japa for tests.
+AdonisJS 6, Inertia, React 19, Vite 6, TypeScript, zustand, TanStack Query, React Flow 13, Ant Design 6, Remix
+Icon, plain CSS, Japa.
 
-- Inertia routes pick the pages. Do not add `react-router`.
+- Inertia picks the pages. Do not add `react-router`.
 - Do not add Tailwind.
-- React Flow 13 and Ant Design 6 differ from older versions. Read their installed types before you use them.
-
-## Commands
-
-| Task | Command |
-|---|---|
-| Start the app on port 3333 | `npm run dev` |
-| Run unit tests | `node ace test unit` |
-| Run one test file | `node ace test unit --files="pricing"` |
-| Check backend types | `npm run typecheck` |
-| Check frontend types | `npx tsc --noEmit -p inertia` |
-| Lint | `npm run lint` |
-| Build | `npm run build` |
-
-`npm run typecheck` does not cover the frontend. Run both type checks.
+- Ask before you add a dependency.
+- React Flow 13 and Ant Design 6 changed their APIs. Read the types in `node_modules`, not your memory.
 
 ## Structure
 
 ```
-app/controllers/    HTTP only: validate, call a service, return
-app/validators/     VineJS request schemas
-app/services/       business rules, and tripo_client.ts for Tripo HTTP calls
-start/              routes, env schema
-inertia/pages/      page layout only
-inertia/components/ markup; ui/ is shared, pipeline/ and cost/ are features
-inertia/hooks/      state and logic for components
-inertia/stores/     zustand store for the canvas
-inertia/api/        requests to this server
-inertia/lib/        pure rules and types, no React state
-tests/unit/         Japa tests
+app/controllers/      HTTP only: validate, call a service, return
+app/validators/       request shape
+app/services/         business rules; tripo_client.ts makes the Tripo calls
+inertia/pages/        page layout only
+inertia/components/   markup: ui/ is shared, pipeline/ and cost/ are features
+inertia/hooks/        state and logic for components
+inertia/stores/       canvas state
+inertia/api/          requests to this server
+inertia/lib/          pure rules, types and the theme
+tests/unit/           tests and fixtures
 ```
 
-- `inertia/lib/pipeline.ts` and `inertia/lib/estimate.ts` are shared with the server and the tests. Keep
-  them free of React, browser APIs and the `~/` alias.
-- The frontend folder is named `inertia/`. AdonisJS finds it by that name.
+- Components call hooks. Hooks call the store, `api/` and `lib/`. Controllers call services.
+- The server and the tests import `pipeline.ts`, `node_states.ts` and `estimate.ts` from `inertia/lib/`. Keep
+  these files free of React, browser APIs and the `~/` alias.
 
-## Test-driven development
+**To add a node:** add it to `NODE_KIND` and `NODE_SPECS` in `pipeline.ts`, `NODE_SETTINGS`, `KIND_ICONS`, and the
+default nodes and links in `mock_pipeline.ts`. If it costs money, add a rule in `pricing_service.ts`. TypeScript
+reports most missing entries, but **not a missing price**.
 
-Use TDD for every change to behavior: rules, pricing, validation, services and API clients.
+## Code
 
-1. **Red.** Write one small test for the next behavior. Run it. Make sure that it fails for the expected
-   reason, not because of a typo or a missing import.
-2. **Green.** Write the least code that makes the test pass.
-3. **Refactor.** Clean up while all tests stay green. Do not add behavior in this step.
-4. Repeat for the next behavior.
-
-Rules:
-
-- For a bug, first write a test that reproduces it. Then fix it.
-- Test behavior through public functions, not internal details.
-- Never call the real Tripo API from a test. Pass a fake `fetch`, as `tests/unit/pricing.spec.ts` does.
-- Do not weaken, skip or delete a failing test to get a green run.
-- Put logic in `inertia/lib/` or `app/services/` so that it can be tested without a browser.
-- There is no component test setup. Check markup and styling in a real browser.
-
-## Code rules
-
-- Components hold markup. Hooks hold state and logic. Use function components only.
-- Use Ant Design for controls and dialogs, and Remix Icon for icons. Change their look in
-  `inertia/lib/theme.ts`, not with CSS overrides.
-- Fonts are bundled through Fontsource, so the app works offline: Barlow for headings, Asap for the
-  rest. Only Regular (400) is installed. Do not use bold, and do not load fonts from a CDN.
-- Keep the design minimal: neutral colors, few borders, no decoration. Support light and dark mode.
-- Name constants instead of writing strings or numbers inside logic.
-- Use guard clauses. Do not nest deeper than two levels. Keep functions under 40 lines.
-- Do not use `any`, `var`, `console.*` or empty `catch` blocks. On the server, use the AdonisJS logger.
+- Use function components. Components hold markup, and hooks hold state and logic.
+- Name constants. Do not write strings or numbers inside logic.
+- Use guard clauses. Nest at most two levels. Keep functions under 40 lines and 3 parameters.
+- Handle every failure. Show the user a clear message. On the server, log with the AdonisJS logger.
+- Do not use `any`, `var`, `console.*` or an empty `catch`.
 - Store money as whole US cents.
-- Make the smallest change that works. Do not add abstractions for later.
+- Comment only to explain a reason that the code cannot show.
+- Make the smallest change that works. Do not add code for later.
 
-## Tripo and cost safety
+## Design
 
-- Call the Tripo API from the server only. Never send `TRIPO_API_KEY` to the browser.
-- The server calculates every price. Never trust a price from the browser.
-- Do not start a paid task until the user confirms the cost in the app.
-- Agents: ask the developer before any real run that spends credits.
-- Prices are in `app/services/pricing_service.ts`. Check them against
-  <https://developers.tripo3d.ai/en/pricing.md> before you change them.
-- Tripo limits: 100,000 faces for rigging, 5 animations per request, 1,024 prompt characters.
+- Keep it minimal: neutral colors, few borders, no decoration.
+- Use Ant Design for controls and Remix Icon for icons. Change their look in `inertia/lib/theme.ts`.
+- Use the color variables in `inertia/css/app.css`. Each has a light and a dark value.
+- Headings use Barlow and other text uses Asap. Both are bundled for offline use, in Regular (400) only. Do not
+  use bold or a font CDN.
+- Give each input a label. Do not show a status by color alone.
+
+## Tripo
+
+- Docs: <https://developers.tripo3d.ai/llms.txt>. Add `.md` to a page URL to read it as text.
+- Check prices against <https://developers.tripo3d.ai/en/pricing.md> before you change `pricing_service.ts`.
+- Limits: 100,000 faces for rigging, 5 animations for each request, 1,024 prompt characters, 20 MB JPEG or PNG.
 - Tripo deletes results after about 7 days. Save them on this server.
-
-## Before you finish
-
-- Tests, both type checks, lint and the build pass.
-- UI changes are checked in a browser, in light and dark mode.
-- Do not commit or push unless the developer asks. Ask the developer for the commit message.
-- Never commit `.env`.

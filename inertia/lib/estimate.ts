@@ -1,9 +1,4 @@
-import type { Link, NodeKind, PipelineSettings } from './pipeline.js'
-
-export interface EstimateRequest {
-  links: Link[]
-  settings: PipelineSettings
-}
+import type { NodeKind } from './pipeline.js'
 
 export interface EstimateLine {
   kind: NodeKind

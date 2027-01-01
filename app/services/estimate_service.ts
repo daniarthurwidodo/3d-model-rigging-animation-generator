@@ -3,8 +3,8 @@ import logger from '@adonisjs/core/services/logger'
 import { priceRun } from '#services/pricing_service'
 import { fetchBalanceCents } from '#services/tripo_client'
 import env from '#start/env'
-import type { Balance, Estimate, EstimateRequest } from '../../inertia/lib/estimate.js'
-import { canConnect, planRun } from '../../inertia/lib/pipeline.js'
+import type { Balance, Estimate } from '../../inertia/lib/estimate.js'
+import { canConnect, planRun, type RunRequest } from '../../inertia/lib/pipeline.js'
 
 const MOCK_BALANCE_CENTS = 1000
 const HTTP_UNPROCESSABLE = 422
@@ -21,15 +21,16 @@ async function getBalance(): Promise<Balance> {
   }
 }
 
-function assertRunnable({ links, settings }: EstimateRequest): void {
+function assertRunnable(request: RunRequest): void {
+  const { links } = request
   const areLinksValid = links.every((link, index) => canConnect(link, links.slice(0, index)))
   const problem = areLinksValid
-    ? planRun(links, settings).problems[0]?.message
+    ? planRun(request).problems[0]?.message
     : 'The flow has an invalid link.'
   if (problem) throw new Exception(problem, { status: HTTP_UNPROCESSABLE })
 }
 
-export async function createEstimate(request: EstimateRequest): Promise<Estimate> {
+export async function createEstimate(request: RunRequest): Promise<Estimate> {
   assertRunnable(request)
   const lines = priceRun(request)
   const totalCents = lines.reduce((sum, line) => sum + line.cents, 0)

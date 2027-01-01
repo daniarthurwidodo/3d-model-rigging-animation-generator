@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useNodeSettings } from '~/hooks/use_node_settings'
 import { NODE_KIND } from '~/lib/pipeline'
 
-export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp']
+export const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg']
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024
 const BLOB_URL_PREFIX = 'blob:'
 
 function findFileProblem(file: File): string | null {
-  if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return 'Use a PNG, JPEG or WebP image.'
+  if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return 'Use a PNG or JPEG image.'
   if (file.size > MAX_IMAGE_BYTES) return 'The image must be 20 MB or smaller.'
   return null
 }

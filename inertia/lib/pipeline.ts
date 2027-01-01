@@ -1,12 +1,22 @@
+export const STAGE = { MODEL: 'model', RIG: 'rig', ANIMATION: 'animation' } as const
+export type Stage = (typeof STAGE)[keyof typeof STAGE]
+
+/** Each stage uses the result of the one before it. */
+export const STAGE_ORDER: Stage[] = [STAGE.MODEL, STAGE.RIG, STAGE.ANIMATION]
+
 export const NODE_KIND = {
   IMAGE: 'image',
   PROMPT: 'prompt',
   EDIT_IMAGE: 'editImage',
   GENERATE: 'generate',
+  MODEL_PREVIEW: 'modelPreview',
+  MODEL_SOURCE: 'modelSource',
   RIG_CHECK: 'rigCheck',
   RIG: 'rig',
+  RIG_PREVIEW: 'rigPreview',
+  RIG_SOURCE: 'rigSource',
   ANIMATE: 'animate',
-  PREVIEW: 'preview',
+  ANIMATION_PREVIEW: 'animationPreview',
 } as const
 export type NodeKind = (typeof NODE_KIND)[keyof typeof NODE_KIND]
 
@@ -46,19 +56,31 @@ interface InputPort {
 }
 
 interface NodeSpec {
+  stage: Stage
   title: string
   inputs: InputPort[]
   output?: { label: string; type: DataType }
 }
 
+function modelInput(label: string, accepts: DataType): InputPort {
+  return { id: PORT.MODEL, label, accepts: [accepts], isRequired: true }
+}
+
 export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
-  image: { title: 'Image', inputs: [], output: { label: 'Image', type: DATA_TYPE.IMAGE } },
+  image: {
+    stage: STAGE.MODEL,
+    title: 'Image',
+    inputs: [],
+    output: { label: 'Image', type: DATA_TYPE.IMAGE },
+  },
   prompt: {
+    stage: STAGE.MODEL,
     title: 'Prompt (optional)',
     inputs: [],
     output: { label: 'Text', type: DATA_TYPE.TEXT },
   },
   editImage: {
+    stage: STAGE.MODEL,
     title: 'Edit image',
     inputs: [
       { id: PORT.IMAGE, label: 'Image', accepts: [DATA_TYPE.IMAGE], isRequired: true },
@@ -67,6 +89,7 @@ export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
     output: { label: 'Image', type: DATA_TYPE.IMAGE },
   },
   generate: {
+    stage: STAGE.MODEL,
     title: 'Generate 3D',
     inputs: [
       {
@@ -78,50 +101,77 @@ export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
     ],
     output: { label: 'Model', type: DATA_TYPE.MODEL },
   },
+  modelPreview: {
+    stage: STAGE.MODEL,
+    title: 'Model result',
+    inputs: [modelInput('Model', DATA_TYPE.MODEL)],
+  },
+  modelSource: {
+    stage: STAGE.RIG,
+    title: '3D model',
+    inputs: [],
+    output: { label: 'Model', type: DATA_TYPE.MODEL },
+  },
   rigCheck: {
+    stage: STAGE.RIG,
     title: 'Rig check',
-    inputs: [{ id: PORT.MODEL, label: 'Model', accepts: [DATA_TYPE.MODEL], isRequired: true }],
+    inputs: [modelInput('Model', DATA_TYPE.MODEL)],
     output: { label: 'Checked model', type: DATA_TYPE.CHECKED_MODEL },
   },
   rig: {
+    stage: STAGE.RIG,
     title: 'Rig',
-    inputs: [
-      {
-        id: PORT.MODEL,
-        label: 'Checked model',
-        accepts: [DATA_TYPE.CHECKED_MODEL],
-        isRequired: true,
-      },
-    ],
+    inputs: [modelInput('Checked model', DATA_TYPE.CHECKED_MODEL)],
+    output: { label: 'Rigged model', type: DATA_TYPE.RIGGED_MODEL },
+  },
+  rigPreview: {
+    stage: STAGE.RIG,
+    title: 'Rig result',
+    inputs: [modelInput('Rigged model', DATA_TYPE.RIGGED_MODEL)],
+  },
+  rigSource: {
+    stage: STAGE.ANIMATION,
+    title: 'Rigged model',
+    inputs: [],
     output: { label: 'Rigged model', type: DATA_TYPE.RIGGED_MODEL },
   },
   animate: {
+    stage: STAGE.ANIMATION,
     title: 'Animate',
-    inputs: [
-      {
-        id: PORT.MODEL,
-        label: 'Rigged model',
-        accepts: [DATA_TYPE.RIGGED_MODEL],
-        isRequired: true,
-      },
-    ],
+    inputs: [modelInput('Rigged model', DATA_TYPE.RIGGED_MODEL)],
     output: { label: 'Animated model', type: DATA_TYPE.ANIMATED_MODEL },
   },
-  preview: {
-    title: 'Preview',
-    inputs: [
-      {
-        id: PORT.MODEL,
-        label: 'Any model',
-        accepts: [
-          DATA_TYPE.MODEL,
-          DATA_TYPE.CHECKED_MODEL,
-          DATA_TYPE.RIGGED_MODEL,
-          DATA_TYPE.ANIMATED_MODEL,
-        ],
-        isRequired: true,
-      },
-    ],
+  animationPreview: {
+    stage: STAGE.ANIMATION,
+    title: 'Animation result',
+    inputs: [modelInput('Animated model', DATA_TYPE.ANIMATED_MODEL)],
+  },
+}
+
+interface StageSpec {
+  title: string
+  action: string
+  result: NodeKind
+  /** The node that brings in the result of the stage in `needs`. */
+  source?: NodeKind
+  needs?: Stage
+}
+
+export const STAGE_SPECS: Record<Stage, StageSpec> = {
+  model: { title: '3D model', action: 'Generate model', result: NODE_KIND.MODEL_PREVIEW },
+  rig: {
+    title: 'Rigging',
+    action: 'Generate rig',
+    result: NODE_KIND.RIG_PREVIEW,
+    source: NODE_KIND.MODEL_SOURCE,
+    needs: STAGE.MODEL,
+  },
+  animation: {
+    title: 'Animation',
+    action: 'Generate animation',
+    result: NODE_KIND.ANIMATION_PREVIEW,
+    source: NODE_KIND.RIG_SOURCE,
+    needs: STAGE.RIG,
   },
 }
 
@@ -137,6 +187,12 @@ export interface PipelineSettings {
   prompt: { text: string }
   generate: { modelVersion: ModelVersion; faceLimit: number }
   animate: { presets: string[] }
+}
+
+export interface RunRequest {
+  stage: Stage
+  links: Link[]
+  settings: PipelineSettings
 }
 
 export interface RunStep {
@@ -171,6 +227,7 @@ function collectUpstream(kind: NodeKind, links: Link[], visited = new Set<NodeKi
 
 export function canConnect(link: Link, links: Link[]): boolean {
   if (!isNodeKind(link.source) || !isNodeKind(link.target)) return false
+  if (NODE_SPECS[link.source].stage !== NODE_SPECS[link.target].stage) return false
   const output = NODE_SPECS[link.source].output
   const input = NODE_SPECS[link.target].inputs.find((port) => port.id === link.targetHandle)
   if (!output || !input || !input.accepts.includes(output.type)) return false
@@ -218,9 +275,9 @@ function findProblem(kind: NodeKind, links: Link[], settings: PipelineSettings):
   return SETTINGS_CHECKS[kind]?.(settings, links) ?? null
 }
 
-/** Only nodes that lead to Preview run. Image editing is skipped when there is no prompt. */
-export function planRun(links: Link[], settings: PipelineSettings): RunPlan {
-  const kinds = collectUpstream(NODE_KIND.PREVIEW, links)
+/** Only nodes that lead to the result of the stage run. Image editing is skipped when there is no prompt. */
+export function planRun({ stage, links, settings }: RunRequest): RunPlan {
+  const kinds = collectUpstream(STAGE_SPECS[stage].result, links)
   const canEdit = hasPrompt(settings) && isLinked(links, NODE_KIND.EDIT_IMAGE, PORT.TEXT)
   const problems = kinds.flatMap((kind) => {
     const message = findProblem(kind, links, settings)

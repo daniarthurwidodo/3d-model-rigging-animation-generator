@@ -15,7 +15,7 @@ import {
 } from '@remixicon/react'
 import { ICON_SIZE } from '~/components/ui/icon_size'
 import type { NodeKind } from '~/lib/pipeline'
-import type { NodeStatus } from '~/stores/use_pipeline_store'
+import type { NodeStatus } from '~/lib/node_states'
 
 const STATUS_ICON_SIZE = 14
 
@@ -24,10 +24,14 @@ const KIND_ICONS: Record<NodeKind, RemixiconComponentType> = {
   prompt: RiChatQuoteLine,
   editImage: RiMagicLine,
   generate: RiBox3Line,
+  modelPreview: RiEyeLine,
+  modelSource: RiBox3Line,
   rigCheck: RiSearchEyeLine,
   rig: RiBodyScanLine,
+  rigPreview: RiEyeLine,
+  rigSource: RiBodyScanLine,
   animate: RiRunLine,
-  preview: RiEyeLine,
+  animationPreview: RiEyeLine,
 }
 
 const STATUS_VIEWS: Record<NodeStatus, { label: string; Icon: RemixiconComponentType } | null> = {

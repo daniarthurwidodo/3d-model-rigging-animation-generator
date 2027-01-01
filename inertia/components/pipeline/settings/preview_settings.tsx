@@ -1,15 +1,19 @@
 import { usePipelineNode } from '~/hooks/use_pipeline_node'
-import { NODE_KIND } from '~/lib/pipeline'
-import { NODE_STATUS } from '~/stores/use_pipeline_store'
+import { NODE_STATUS } from '~/lib/node_states'
+import type { NodeKind } from '~/lib/pipeline'
 
-export function PreviewSettings() {
-  const { status } = usePipelineNode(NODE_KIND.PREVIEW)
+interface PreviewSettingsProps {
+  kind: NodeKind
+}
+
+export function PreviewSettings({ kind }: PreviewSettingsProps) {
+  const { status } = usePipelineNode(kind)
 
   return (
     <div className="preview-box">
       {status === NODE_STATUS.DONE
-        ? 'Mock run complete. No real model was made.'
-        : 'Run the flow to see the result.'}
+        ? 'Mock run complete. No real file was made.'
+        : 'Generate to see the result.'}
     </div>
   )
 }

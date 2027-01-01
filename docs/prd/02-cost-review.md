@@ -1,0 +1,48 @@
+# 02. Cost review
+
+Status: Done. The balance is a mock value until `TRIPO_API_KEY` is set. The real balance call has only been
+tested against fake responses.
+
+## PRD description
+
+**Problem.** Each Tripo task costs money. The user must not be charged by surprise.
+
+**Goal.** Before each run, the user sees the price of each step, the total and the balance, and confirms.
+
+**User flow.**
+
+1. Select Generate in a tab.
+2. Read the cost of that tab only.
+3. Confirm or cancel.
+
+| Step | Price |
+|---|---|
+| Edit image (Seedream v5) | $0.05 |
+| Generate 3D from an image, with standard texture | H3.1 $0.30, H3.5 $0.40 |
+| Generate 3D from text, with standard texture | H3.1 $0.20, H3.5 $0.40 |
+| Rig check | Free |
+| Rig | $0.25 |
+| Animation | $0.10 each |
+
+Source: <https://developers.tripo3d.ai/en/pricing.md>, read on 2027-01-01.
+
+**Out of scope.** Buying credits and spending limits.
+
+## Technical solution
+
+- `POST /api/estimates` receives the stage, links and settings. It returns the price lines, total, balance
+  and balance after the run.
+- The server calculates the price in `app/services/pricing_service.ts`. The browser never sends a price.
+- `app/services/tripo_client.ts` reads `GET /v3/account/balance`. One Tripo credit is one US cent.
+- The dialog gets a new estimate each time it opens, so it does not show an old balance.
+- Prices are constants, because this project found no Tripo endpoint that returns them.
+
+## Acceptance criteria
+
+- [x] The default totals are $0.30 for the model, $0.25 for the rig and $0.10 for one animation.
+- [x] A prompt adds $0.05. Skipped steps are not priced.
+- [x] Nothing runs before the user confirms.
+- [x] If the balance is too low, Confirm is disabled and the missing amount is shown.
+- [x] If the estimate fails, the user sees the reason and can try again.
+- [x] The server rejects invalid links and settings with HTTP 422.
+- [ ] The balance is correct with a real API key.

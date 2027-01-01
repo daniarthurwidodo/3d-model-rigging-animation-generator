@@ -1,4 +1,4 @@
-import type { EstimateLine, EstimateRequest } from '../../inertia/lib/estimate.js'
+import type { EstimateLine } from '../../inertia/lib/estimate.js'
 import {
   DATA_TYPE,
   isNodeKind,
@@ -7,6 +7,7 @@ import {
   planRun,
   type ModelVersion,
   type NodeKind,
+  type RunRequest,
 } from '../../inertia/lib/pipeline.js'
 
 /**
@@ -19,9 +20,9 @@ const EDIT_IMAGE_CENTS = 5
 const RIG_CENTS = 25
 const ANIMATION_CENTS = 10
 
-type PriceRule = (request: EstimateRequest) => Pick<EstimateLine, 'cents' | 'detail'>
+type PriceRule = (request: RunRequest) => Pick<EstimateLine, 'cents' | 'detail'>
 
-function isTextToModel({ links }: EstimateRequest): boolean {
+function isTextToModel({ links }: RunRequest): boolean {
   const source = links.find((link) => link.target === NODE_KIND.GENERATE)?.source ?? ''
   return isNodeKind(source) && NODE_SPECS[source].output?.type === DATA_TYPE.TEXT
 }
@@ -46,8 +47,8 @@ const PRICE_RULES: Partial<Record<NodeKind, PriceRule>> = {
 }
 
 /** Prices only the steps that will run. Steps without a rule do not call Tripo. */
-export function priceRun(request: EstimateRequest): EstimateLine[] {
-  const { steps } = planRun(request.links, request.settings)
+export function priceRun(request: RunRequest): EstimateLine[] {
+  const { steps } = planRun(request)
   return steps.flatMap(({ kind, isSkipped }) => {
     const rule = PRICE_RULES[kind]
     if (!rule || isSkipped) return []

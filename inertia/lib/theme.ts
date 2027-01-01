@@ -19,6 +19,11 @@ export function buildTheme(isDark: boolean): ThemeConfig {
       borderRadius: 8,
     },
     components: {
+      Tabs: {
+        colorBorderSecondary: 'transparent',
+        horizontalMargin: '0',
+        horizontalItemPadding: '6px 0',
+      },
       Button: { fontWeight: REGULAR_WEIGHT, primaryShadow: 'none', defaultShadow: 'none' },
     },
   }

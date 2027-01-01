@@ -64,9 +64,15 @@ h2,
   font-size: 1.125rem;
 }
 
-.toolbar-note {
-  margin-right: auto;
-  color: var(--muted);
+.stage-tabs {
+  flex: 1;
+  margin-inline: 1rem;
+}
+
+.stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .canvas {

@@ -1,5 +1,6 @@
 import { isNodeKind, NODE_SPECS } from '~/lib/pipeline'
-import { NODE_STATUS, usePipelineStore } from '~/stores/use_pipeline_store'
+import { NODE_STATUS } from '~/lib/node_states'
+import { usePipelineStore } from '~/stores/use_pipeline_store'
 
 export function usePipelineNode(id: string) {
   if (!isNodeKind(id)) throw new Error(`Unknown pipeline node: ${id}`)
