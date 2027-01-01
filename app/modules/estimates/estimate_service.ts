@@ -1,10 +1,10 @@
 import { Exception } from '@adonisjs/core/exceptions'
 import logger from '@adonisjs/core/services/logger'
-import { priceRun } from '#services/pricing_service'
-import { fetchBalanceCents } from '#services/tripo_client'
+import { priceRun } from './pricing_service.js'
+import { fetchBalanceCents } from '#modules/tripo/index'
 import env from '#start/env'
-import type { Balance, Estimate } from '../../inertia/lib/estimate.js'
-import { canConnect, planRun, type RunRequest } from '../../inertia/lib/pipeline.js'
+import type { Balance, Estimate } from '../../../inertia/lib/estimate.js'
+import { canConnect, planRun, type RunRequest } from '../../../inertia/lib/pipeline.js'
 
 const MOCK_BALANCE_CENTS = 1000
 const HTTP_UNPROCESSABLE = 422

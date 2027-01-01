@@ -45,7 +45,7 @@ Use TDD for every change to behavior: rules, prices, validation, services and AP
 
 - For a bug, first write a test that reproduces it.
 - Test results through public functions, not internal details.
-- Put logic in `inertia/lib/` or `app/services/`, where tests need no browser.
+- Put logic in `inertia/lib/` or a service in `app/modules/`, where tests need no browser.
 - Pass a fake `fetch` to API clients, as in `tests/unit/pricing.spec.ts`.
 - Do not skip, weaken or delete a failing test to get a green run.
 - There is no component test setup. Check markup and styles in a browser.
@@ -80,9 +80,12 @@ Icon, plain CSS, Japa.
 ## Structure
 
 ```
-app/controllers/      HTTP only: validate, call a service, return
-app/validators/       request shape
-app/services/         business rules; tripo_client.ts makes the Tripo calls
+app/modules/          backend modules, one flat folder each
+  estimates/          cost review: controller, validator, estimate and prices
+  tripo/              all calls to Tripo, with retry. It uses no other module.
+  health/             health check
+app/middleware/       shared by all modules
+app/exceptions/       shared by all modules
 inertia/pages/        page layout only
 inertia/components/   markup: ui/ is shared, pipeline/ and cost/ are features
 inertia/hooks/        state and logic for components
@@ -93,6 +96,10 @@ tests/unit/           tests and fixtures
 ```
 
 - Components call hooks. Hooks call the store, `api/` and `lib/`. Controllers call services.
+- In a module: `*_controller.ts` is HTTP only, `*_validator.ts` checks the request shape, `*_service.ts` holds the
+  rules, `routes.ts` defines the routes and `index.ts` exports what other modules can use.
+- A module imports another module only from `#modules/<name>/index`. ESLint checks static imports, not `import()`.
+- To add a module, create its folder and import its `routes.ts` in `start/routes.ts`.
 - The server and the tests import `pipeline.ts`, `node_states.ts` and `estimate.ts` from `inertia/lib/`. Keep
   these files free of React, browser APIs and the `~/` alias.
 

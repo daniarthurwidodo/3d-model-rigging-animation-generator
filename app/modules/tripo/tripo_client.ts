@@ -1,4 +1,4 @@
-import { readWithRetry, type RequestOptions } from '#services/retry'
+import { readWithRetry, type RequestOptions } from './retry.js'
 
 const TRIPO_API_URL = 'https://openapi.tripo3d.ai/v3'
 const REQUEST_TIMEOUT_MS = 5_000

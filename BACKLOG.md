@@ -4,22 +4,26 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 
 ## Next
 
-- [ ] Refactor the backend into modules: `estimates`, `tripo` and `health`, with a lint rule for the borders.
 - [ ] Test the balance with a real `TRIPO_API_KEY`. This is free. ([02](docs/prd/02-cost-review.md))
 - [ ] Generate real 3D models: upload, jobs, progress and saved files. ([03](docs/prd/03-3d-model-generation.md))
+- [ ] Add a prompt template: style, theme, hero data, pose and background. ([03](docs/prd/03-3d-model-generation.md))
+- [ ] Approve the edited picture before the shape starts. ([03](docs/prd/03-3d-model-generation.md))
 
 ## Later
 
 - [ ] Show models in 3D and download GLB. ([06](docs/prd/06-preview-and-export.md))
 - [ ] Run the real rig check and rig. ([04](docs/prd/04-rigging.md))
 - [ ] Run real animations. ([05](docs/prd/05-animation.md))
-- [ ] Export FBX. ([06](docs/prd/06-preview-and-export.md))
 
 ## Decisions needed
 
-- [ ] Rig model: v1.0 (more than 90 animations) or v3.0 (recommended for humanoids, 11 animations)?
-- [ ] Skeleton naming for the game engine: `tripo`, `mixamo`, `unity` or `unreal`?
-- [ ] File format for the game: is GLB enough?
+- [ ] Test one rigged hero with a shared animation in Godot, on the Galaxy A13. This costs about $0.55 and needs
+      approval. It decides the skeleton naming (`vrm` or `unity`). ([04](docs/prd/04-rigging.md))
+- [ ] How many faces can a hero have? The default of 50,000 is probably too high for the phone.
+      ([03](docs/prd/03-3d-model-generation.md))
+- [ ] What is the world of the game? It decides the art style and the themes of the prompt template.
+      ([03](docs/prd/03-3d-model-generation.md))
+- [ ] Where do the shared animations come from, and does the license allow use in a game?
 
 ## Small fixes
 
@@ -38,10 +42,14 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 
 - Four views (front, left, back, right) before the shape, for $0.10.
 - Open a result in Blender.
+- Show the saved model when the input and settings are the same as before, instead of paying again.
+- Search in past prompts. Look at this again after about 100 rated models, and try plain text search before RAG.
+- Hyper3D on fal.ai for heroes that need many animations of their own. ([comparison](docs/fal-vs-tripo.md))
 - Save several characters as projects.
 
 ## Done
 
+- [x] Backend modules `estimates`, `tripo` and `health`, with a lint rule for the borders.
 - [x] AdonisJS 7, Inertia 3 and Vite 8. `npm audit` reports 0 issues on 2027-01-01.
 - [x] Node canvas with three tabs ([01](docs/prd/01-node-canvas.md))
 - [x] Shape first, then texture, in mock mode ([03](docs/prd/03-3d-model-generation.md))

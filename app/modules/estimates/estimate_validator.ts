@@ -5,7 +5,7 @@ import {
   MODEL_VERSIONS,
   NODE_KIND,
   STAGE,
-} from '../../inertia/lib/pipeline.js'
+} from '../../../inertia/lib/pipeline.js'
 
 const MAX_LINKS = 20
 const MAX_NAME_LENGTH = 255

@@ -1,6 +1,6 @@
 import { test } from '@japa/runner'
-import { priceRun } from '#services/pricing_service'
-import { fetchBalanceCents } from '#services/tripo_client'
+import { priceRun } from '#modules/estimates/pricing_service'
+import { fetchBalanceCents } from '#modules/tripo/index'
 import { STAGE } from '../../inertia/lib/pipeline.js'
 import { MOCK_LINKS, MOCK_SETTINGS } from './fixtures.js'
 

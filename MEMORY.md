@@ -9,6 +9,8 @@ next person time. Keep entries short. Correct or remove entries that are no long
 - **Tripo API, not the Tripo Blender MCP.** The MCP (version 0.1.2, alpha) has no rigging, animation or cost
   tools, and needs Blender to be open.
 - **AdonisJS with Inertia, in one app.** It replaced a first version with Express and a separate client.
+- **The backend is a modular monolith.** It is one app with borders between modules, so real generation or a second
+  3D service can be added without changes to the other modules. Rules shared with the browser stay in `inertia/lib/`.
 - **The frontend folder stays `inertia/`.** It was renamed to `client/` and changed back at the developer's
   request.
 - **Three tabs with separate runs and costs.** The user checks the model before paying for the rig, and the rig
@@ -19,6 +21,12 @@ next person time. Keep entries short. Correct or remove entries that are no long
 - **Retry is manual for paid steps.** Only requests that read data are repeated automatically, because a repeated
   create request can charge twice.
 - **A prompt with an image edits the image first.** Tripo's H series image-to-model has no prompt field.
+- **The game uses Godot 4.8, on Android first.** Export GLB, not FBX. Use Tripo rig model v3.0. The test phone is a
+  Galaxy A13, so the number of faces matters.
+- **Heroes share animations in Godot.** Its importer can retarget humanoid skeletons. Pay Tripo only for special
+  moves. Blender is not needed for this.
+- **No RAG for prompts.** Tripo charges for each task, not for each word, and there are no past results to search.
+  Use a prompt template and picture approval. Save prompts and ratings, so that search stays possible.
 - **The look is minimal:** Ant Design, Remix Icon, Barlow and Asap Regular, neutral colors, light and dark mode.
 
 ## Traps
@@ -37,4 +45,8 @@ next person time. Keep entries short. Correct or remove entries that are no long
   Stop it and fix the import.
 - **Tripo docs disagree about WebP:** the upload page lists only JPEG and PNG, so the app accepts only those.
 - **Tripo animates only a task ID**, not a file. A character that was rigged in another tool must be rigged again.
+- **Picture first is not always cheaper.** With a prompt alone on H3.1, a shape from text costs $0.10, but a picture
+  and its shape cost $0.25.
+- **fal.ai has Tripo's shape models, but not its texture, rig or animation steps.** It can predict costs. See
+  `docs/fal-vs-tripo.md`.
 - **Tripo upload tokens** expire after about 1 hour. Upload the image just before you use it.

@@ -96,7 +96,7 @@ export default defineConfig({
   ],
 
   hooks: {
-    init: [indexEntities(), indexPages({ framework: 'react' })],
+    init: [indexEntities({ controllers: { enabled: false } }), indexPages({ framework: 'react' })],
     buildStarting: [() => import('@adonisjs/vite/build_hook')],
   },
 })

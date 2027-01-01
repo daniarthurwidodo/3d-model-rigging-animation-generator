@@ -1,4 +1,4 @@
-import type { EstimateLine } from '../../inertia/lib/estimate.js'
+import type { EstimateLine } from '../../../inertia/lib/estimate.js'
 import {
   DATA_TYPE,
   isNodeKind,
@@ -8,7 +8,7 @@ import {
   type ModelVersion,
   type NodeKind,
   type RunRequest,
-} from '../../inertia/lib/pipeline.js'
+} from '../../../inertia/lib/pipeline.js'
 
 /**
  * US cents, from https://developers.tripo3d.ai/en/pricing.md (read 2027-01-01).

@@ -33,12 +33,12 @@ Source: <https://developers.tripo3d.ai/en/pricing.md>, read on 2027-01-01.
 
 - `POST /api/estimates` receives the stage, links and settings. It returns the price lines, total, balance
   and balance after the run.
-- The server calculates the price in `app/services/pricing_service.ts`. The browser never sends a price.
-- `app/services/tripo_client.ts` reads `GET /v3/account/balance`. One Tripo credit is one US cent.
+- The server calculates the price in `app/modules/estimates/pricing_service.ts`. The browser never sends a price.
+- `app/modules/tripo/tripo_client.ts` reads `GET /v3/account/balance`. One Tripo credit is one US cent.
 - The dialog gets a new estimate each time it opens, so it does not show an old balance.
 - A retry sends `finishedSteps`, and the server prices only the other steps. This is safe for an estimate. For
   real runs, the server must read the finished steps from its own saved job, not from the browser.
-- `app/services/retry.ts` tries the balance request up to 3 times after a network error, HTTP 429 or a server
+- `app/modules/tripo/retry.ts` tries the balance request up to 3 times after a network error, HTTP 429 or a server
   error. Use it only for requests that read data.
 - Prices are constants, because this project found no Tripo endpoint that returns them.
 

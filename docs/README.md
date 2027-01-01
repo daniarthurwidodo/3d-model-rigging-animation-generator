@@ -15,4 +15,6 @@ criteria.
 A checked box means that the criterion was tested. In a PRD that is not built, the technical solution is a
 proposal.
 
+Research: [fal.ai and Tripo compared](fal-vs-tripo.md), for cost prediction, previews, features and prices.
+
 To add a feature, copy [the template](prd/_template.md), use the next number and add a row to the table.
