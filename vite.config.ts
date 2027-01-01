@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     inertia({ ssr: { enabled: false } }),
     react(),
-    adonisjs({ entrypoints: ['client/app/app.tsx'], reload: ['resources/views/**/*.edge'] }),
+    adonisjs({ entrypoints: ['inertia/app/app.tsx'], reload: ['resources/views/**/*.edge'] }),
   ],
 
   /**
@@ -17,7 +17,7 @@ export default defineConfig({
    */
   resolve: {
     alias: {
-      '~/': `${getDirname(import.meta.url)}/client/`,
+      '~/': `${getDirname(import.meta.url)}/inertia/`,
     },
   },
 })

@@ -4,5 +4,5 @@
     "rootDir": "./",
     "outDir": "./build"
   },
-  "exclude": ["./client/**/*", "node_modules", "build"]
+  "exclude": ["./inertia/**/*", "node_modules", "build"]
 }
