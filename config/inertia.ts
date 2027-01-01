@@ -8,6 +8,11 @@ const inertiaConfig = defineConfig({
   rootView: 'inertia_layout',
 
   /**
+   * Set explicitly because auto-detection only looks in "inertia/" and "resources/"
+   */
+  entrypoint: 'client/app/app.tsx',
+
+  /**
    * Data that should be shared with all rendered pages
    */
   sharedData: {
@@ -19,8 +24,8 @@ const inertiaConfig = defineConfig({
    */
   ssr: {
     enabled: false,
-    entrypoint: 'inertia/app/ssr.tsx'
-  }
+    entrypoint: 'client/app/ssr.tsx',
+  },
 })
 
 export default inertiaConfig
