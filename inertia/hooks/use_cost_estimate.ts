@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { fetchEstimate } from '~/api/estimates'
-import type { RunRequest } from '~/lib/pipeline'
+import type { RunRequest, Stage } from '~/lib/pipeline'
 import { usePipelineStore } from '~/stores/use_pipeline_store'
 
 const ESTIMATE_KEY = 'estimate'
 
-export function useCostEstimate(isOpen: boolean) {
-  const stage = usePipelineStore((state) => state.activeStage)
+export function useCostEstimate(stage: Stage, isOpen: boolean) {
   const edges = usePipelineStore((state) => state.edges)
   const settings = usePipelineStore((state) => state.settings)
   const request: RunRequest = {

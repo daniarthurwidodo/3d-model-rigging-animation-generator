@@ -4,7 +4,7 @@ import { fetchBalanceCents } from '#services/tripo_client'
 import { STAGE } from '../../inertia/lib/pipeline.js'
 import { MOCK_LINKS, MOCK_SETTINGS } from './fixtures.js'
 
-const REQUEST = { stage: STAGE.MODEL, links: MOCK_LINKS, settings: MOCK_SETTINGS }
+const REQUEST = { stage: STAGE.SHAPE, links: MOCK_LINKS, settings: MOCK_SETTINGS }
 
 function totalCents(request: Parameters<typeof priceRun>[0]): number {
   return priceRun(request).reduce((sum, line) => sum + line.cents, 0)
@@ -12,7 +12,8 @@ function totalCents(request: Parameters<typeof priceRun>[0]): number {
 
 test.group('priceRun', () => {
   test('prices each stage on its own', ({ assert }) => {
-    assert.equal(totalCents(REQUEST), 30)
+    assert.equal(totalCents(REQUEST), 20)
+    assert.equal(totalCents({ ...REQUEST, stage: STAGE.TEXTURE }), 10)
     assert.equal(totalCents({ ...REQUEST, stage: STAGE.RIG }), 25)
     assert.equal(totalCents({ ...REQUEST, stage: STAGE.ANIMATION }), 10)
   })
@@ -23,7 +24,7 @@ test.group('priceRun', () => {
       prompt: { text: 'red armor' },
       generate: { ...MOCK_SETTINGS.generate, modelVersion: 'H3.5' as const },
     }
-    assert.equal(totalCents({ ...REQUEST, settings }), 45)
+    assert.equal(totalCents({ ...REQUEST, settings }), 35)
   })
 
   test('prices every animation', ({ assert }) => {
@@ -34,10 +35,10 @@ test.group('priceRun', () => {
   test('uses the text price without an image', ({ assert }) => {
     const links = [
       { source: 'prompt', target: 'generate', targetHandle: 'source' },
-      { source: 'generate', target: 'modelPreview', targetHandle: 'model' },
+      { source: 'generate', target: 'shapePreview', targetHandle: 'model' },
     ]
     const settings = { ...MOCK_SETTINGS, prompt: { text: 'a knight' } }
-    assert.equal(totalCents({ stage: STAGE.MODEL, links, settings }), 20)
+    assert.equal(totalCents({ stage: STAGE.SHAPE, links, settings }), 10)
   })
 })
 

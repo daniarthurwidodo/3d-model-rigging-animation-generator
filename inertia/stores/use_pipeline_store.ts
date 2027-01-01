@@ -9,7 +9,15 @@ import {
 import { create } from 'zustand'
 import { MOCK_EDGES, MOCK_NODES, MOCK_SETTINGS } from '~/lib/mock_pipeline'
 import { clearStepsOf, type NodeState, type NodeStates } from '~/lib/node_states'
-import { canConnect, STAGE, type NodeKind, type PipelineSettings, type Stage } from '~/lib/pipeline'
+import {
+  canConnect,
+  isNodeKind,
+  NODE_SPECS,
+  TAB,
+  type NodeKind,
+  type PipelineSettings,
+  type Tab,
+} from '~/lib/pipeline'
 
 interface PipelineState {
   nodes: Node[]
@@ -17,7 +25,7 @@ interface PipelineState {
   settings: PipelineSettings
   nodeStates: NodeStates
   isRunning: boolean
-  activeStage: Stage
+  activeTab: Tab
   changeNodes: (changes: NodeChangeset) => void
   changeEdges: (changes: EdgeChangeset) => void
   connect: (connection: Connection) => void
@@ -28,11 +36,15 @@ interface PipelineState {
   setNodeStates: (nodeStates: NodeStates) => void
   setNodeState: (kind: NodeKind, nodeState: NodeState) => void
   setIsRunning: (isRunning: boolean) => void
-  setActiveStage: (activeStage: Stage) => void
+  setActiveTab: (activeTab: Tab) => void
   reset: () => void
 }
 
 const EDGE_REMOVED = 'remove'
+
+function clearEditedStage(states: NodeStates, nodeId: string): NodeStates {
+  return isNodeKind(nodeId) ? clearStepsOf(states, NODE_SPECS[nodeId].stage) : states
+}
 
 const INITIAL_STATE = {
   nodes: MOCK_NODES,
@@ -44,33 +56,37 @@ const INITIAL_STATE = {
 
 export const usePipelineStore = create<PipelineState>((set) => ({
   ...INITIAL_STATE,
-  activeStage: STAGE.MODEL,
+  activeTab: TAB.MODEL,
   changeNodes: (changes) => set((state) => ({ nodes: changes.applyTo(state.nodes) })),
   changeEdges: (changes) =>
-    set((state) => ({
-      edges: changes.applyTo(state.edges),
-      nodeStates:
-        changes.getByType(EDGE_REMOVED).length > 0
-          ? clearStepsOf(state.nodeStates, state.activeStage)
-          : state.nodeStates,
-    })),
+    set((state) => {
+      const removedIds = changes.getByType(EDGE_REMOVED).map((change) => change.id)
+      const removed = state.edges.filter((edge) => removedIds.includes(edge.id))
+      return {
+        edges: changes.applyTo(state.edges),
+        nodeStates: removed.reduce(
+          (states, edge) => clearEditedStage(states, edge.target),
+          state.nodeStates
+        ),
+      }
+    }),
   connect: (connection) =>
     set((state) => {
       if (!canConnect(connection, state.edges)) return state
       return {
         edges: addEdge(connection, state.edges),
-        nodeStates: clearStepsOf(state.nodeStates, state.activeStage),
+        nodeStates: clearEditedStage(state.nodeStates, connection.target),
       }
     }),
   updateSettings: (kind, patch) =>
     set((state) => ({
       settings: { ...state.settings, [kind]: { ...state.settings[kind], ...patch } },
-      nodeStates: clearStepsOf(state.nodeStates, state.activeStage),
+      nodeStates: clearEditedStage(state.nodeStates, kind),
     })),
   setNodeStates: (nodeStates) => set({ nodeStates }),
   setNodeState: (kind, nodeState) =>
     set((state) => ({ nodeStates: { ...state.nodeStates, [kind]: nodeState } })),
   setIsRunning: (isRunning) => set({ isRunning }),
-  setActiveStage: (activeStage) => set({ activeStage }),
+  setActiveTab: (activeTab) => set({ activeTab }),
   reset: () => set(INITIAL_STATE),
 }))

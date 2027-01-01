@@ -2,17 +2,19 @@ import { Modal, Skeleton } from 'antd'
 import { CostSummary } from '~/components/cost/cost_summary'
 import { ErrorMessage } from '~/components/ui/error_message'
 import { useCostEstimate } from '~/hooks/use_cost_estimate'
+import type { Stage } from '~/lib/pipeline'
 
 const DIALOG_WIDTH = 420
 
 interface CostDialogProps {
+  stage: Stage
   isOpen: boolean
   onCancel: () => void
   onConfirm: () => void
 }
 
-export function CostDialog({ isOpen, onCancel, onConfirm }: CostDialogProps) {
-  const { estimate, error, isFetching, canAfford, retry } = useCostEstimate(isOpen)
+export function CostDialog({ stage, isOpen, onCancel, onConfirm }: CostDialogProps) {
+  const { estimate, error, isFetching, canAfford, retry } = useCostEstimate(stage, isOpen)
 
   return (
     <Modal

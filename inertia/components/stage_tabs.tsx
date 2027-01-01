@@ -2,17 +2,17 @@ import { RiBodyScanLine, RiBox3Line, RiCheckLine, RiRunLine } from '@remixicon/r
 import { Tabs } from 'antd'
 import { ICON_SIZE } from '~/components/ui/icon_size'
 import { useStageTabs } from '~/hooks/use_stage_tabs'
-import type { Stage } from '~/lib/pipeline'
+import type { Tab } from '~/lib/pipeline'
 
-const STAGE_ICONS = { model: RiBox3Line, rig: RiBodyScanLine, animation: RiRunLine }
+const TAB_ICONS = { model: RiBox3Line, rig: RiBodyScanLine, animation: RiRunLine }
 
 export function StageTabs() {
-  const { stages, activeStage, setActiveStage } = useStageTabs()
+  const { tabs, activeTab, setActiveTab } = useStageTabs()
 
-  const items = stages.map(({ stage, title, isDone }) => {
-    const Icon = STAGE_ICONS[stage]
+  const items = tabs.map(({ tab, title, isDone }) => {
+    const Icon = TAB_ICONS[tab]
     return {
-      key: stage,
+      key: tab,
       label: (
         <span className="stage-tab">
           <Icon size={ICON_SIZE} aria-hidden />
@@ -27,8 +27,8 @@ export function StageTabs() {
     <Tabs
       className="stage-tabs"
       items={items}
-      activeKey={activeStage}
-      onChange={(key) => setActiveStage(key as Stage)}
+      activeKey={activeTab}
+      onChange={(key) => setActiveTab(key as Tab)}
     />
   )
 }

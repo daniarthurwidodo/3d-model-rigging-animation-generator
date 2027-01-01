@@ -24,7 +24,8 @@ it shows a mock balance.
 
 ## Use
 
-1. **3D model:** choose an image, describe a change if you want one, and generate.
+1. **3D model:** choose an image, describe a change if you want one, and generate the shape. If the shape is
+   good, add the texture.
 2. **Rigging:** add a skeleton to the model.
 3. **Animation:** choose up to 5 animations.
 

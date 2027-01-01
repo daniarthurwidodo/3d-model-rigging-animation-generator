@@ -10,7 +10,7 @@ Status: Mock only
 
 **User flow.**
 
-1. Open the Rigging tab. It shows the model from the 3D model tab.
+1. Open the Rigging tab. It shows the textured model from the 3D model tab.
 2. Confirm the cost of $0.25.
 3. The free rig check runs first. If it passes, the rig starts.
 4. See the skeleton in the Rig result node.

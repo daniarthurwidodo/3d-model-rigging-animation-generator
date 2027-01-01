@@ -1,4 +1,13 @@
-import { NODE_SPECS, STAGE_ORDER, STAGE_SPECS, type NodeKind, type Stage } from './pipeline.js'
+import {
+  describeStage,
+  getTabStages,
+  NODE_SPECS,
+  STAGE_ORDER,
+  STAGE_SPECS,
+  type NodeKind,
+  type Stage,
+  type Tab,
+} from './pipeline.js'
 
 export const NODE_STATUS = {
   IDLE: 'idle',
@@ -45,5 +54,12 @@ export function clearStepsOf(states: NodeStates, stage: Stage): NodeStates {
 export function findMissingResult(states: NodeStates, stage: Stage) {
   const { source, needs } = STAGE_SPECS[stage]
   if (!source || !needs || hasResult(states, needs)) return null
-  return { kind: source, message: `Finish the ${STAGE_SPECS[needs].title} tab first.` }
+  return { kind: source, message: `Finish ${describeStage(needs)} first.` }
+}
+
+/** `next` is the main action of a tab. `repeat` has the earlier stages that can run again. */
+export function getTabActions(states: NodeStates, tab: Tab): { next: Stage; repeat: Stage[] } {
+  const stages = getTabStages(tab)
+  const next = stages.find((stage) => !hasResult(states, stage)) ?? stages[stages.length - 1]
+  return { next, repeat: stages.slice(0, stages.indexOf(next)) }
 }

@@ -1,14 +1,33 @@
-export const STAGE = { MODEL: 'model', RIG: 'rig', ANIMATION: 'animation' } as const
+/** A stage is one paid run with its own cost review. */
+export const STAGE = {
+  SHAPE: 'shape',
+  TEXTURE: 'texture',
+  RIG: 'rig',
+  ANIMATION: 'animation',
+} as const
 export type Stage = (typeof STAGE)[keyof typeof STAGE]
 
 /** Each stage uses the result of the one before it. */
-export const STAGE_ORDER: Stage[] = [STAGE.MODEL, STAGE.RIG, STAGE.ANIMATION]
+export const STAGE_ORDER: Stage[] = [STAGE.SHAPE, STAGE.TEXTURE, STAGE.RIG, STAGE.ANIMATION]
+
+export const TAB = { MODEL: 'model', RIG: 'rig', ANIMATION: 'animation' } as const
+export type Tab = (typeof TAB)[keyof typeof TAB]
+
+export const TAB_ORDER: Tab[] = [TAB.MODEL, TAB.RIG, TAB.ANIMATION]
+
+export const TAB_TITLES: Record<Tab, string> = {
+  model: '3D model',
+  rig: 'Rigging',
+  animation: 'Animation',
+}
 
 export const NODE_KIND = {
   IMAGE: 'image',
   PROMPT: 'prompt',
   EDIT_IMAGE: 'editImage',
   GENERATE: 'generate',
+  SHAPE_PREVIEW: 'shapePreview',
+  TEXTURE: 'texture',
   MODEL_PREVIEW: 'modelPreview',
   MODEL_SOURCE: 'modelSource',
   RIG_CHECK: 'rigCheck',
@@ -23,6 +42,7 @@ export type NodeKind = (typeof NODE_KIND)[keyof typeof NODE_KIND]
 export const DATA_TYPE = {
   IMAGE: 'image',
   TEXT: 'text',
+  SHAPE: 'shape',
   MODEL: 'model',
   CHECKED_MODEL: 'checkedModel',
   RIGGED_MODEL: 'riggedModel',
@@ -68,19 +88,19 @@ function modelInput(label: string, accepts: DataType): InputPort {
 
 export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
   image: {
-    stage: STAGE.MODEL,
+    stage: STAGE.SHAPE,
     title: 'Image',
     inputs: [],
     output: { label: 'Image', type: DATA_TYPE.IMAGE },
   },
   prompt: {
-    stage: STAGE.MODEL,
+    stage: STAGE.SHAPE,
     title: 'Prompt (optional)',
     inputs: [],
     output: { label: 'Text', type: DATA_TYPE.TEXT },
   },
   editImage: {
-    stage: STAGE.MODEL,
+    stage: STAGE.SHAPE,
     title: 'Edit image',
     inputs: [
       { id: PORT.IMAGE, label: 'Image', accepts: [DATA_TYPE.IMAGE], isRequired: true },
@@ -89,8 +109,8 @@ export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
     output: { label: 'Image', type: DATA_TYPE.IMAGE },
   },
   generate: {
-    stage: STAGE.MODEL,
-    title: 'Generate 3D',
+    stage: STAGE.SHAPE,
+    title: 'Generate shape',
     inputs: [
       {
         id: PORT.SOURCE,
@@ -99,10 +119,22 @@ export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
         isRequired: true,
       },
     ],
+    output: { label: 'Shape', type: DATA_TYPE.SHAPE },
+  },
+  shapePreview: {
+    stage: STAGE.SHAPE,
+    title: 'Shape result',
+    inputs: [modelInput('Shape', DATA_TYPE.SHAPE)],
+    output: { label: 'Shape', type: DATA_TYPE.SHAPE },
+  },
+  texture: {
+    stage: STAGE.TEXTURE,
+    title: 'Texture',
+    inputs: [modelInput('Shape', DATA_TYPE.SHAPE)],
     output: { label: 'Model', type: DATA_TYPE.MODEL },
   },
   modelPreview: {
-    stage: STAGE.MODEL,
+    stage: STAGE.TEXTURE,
     title: 'Model result',
     inputs: [modelInput('Model', DATA_TYPE.MODEL)],
   },
@@ -149,30 +181,56 @@ export const NODE_SPECS: Record<NodeKind, NodeSpec> = {
 }
 
 interface StageSpec {
+  tab: Tab
   title: string
   action: string
   result: NodeKind
-  /** The node that brings in the result of the stage in `needs`. */
+  /** The node that takes in the result of the stage in `needs`. */
   source?: NodeKind
   needs?: Stage
 }
 
 export const STAGE_SPECS: Record<Stage, StageSpec> = {
-  model: { title: '3D model', action: 'Generate model', result: NODE_KIND.MODEL_PREVIEW },
+  shape: {
+    tab: TAB.MODEL,
+    title: 'Shape',
+    action: 'Generate shape',
+    result: NODE_KIND.SHAPE_PREVIEW,
+  },
+  texture: {
+    tab: TAB.MODEL,
+    title: 'Texture',
+    action: 'Add texture',
+    result: NODE_KIND.MODEL_PREVIEW,
+    source: NODE_KIND.TEXTURE,
+    needs: STAGE.SHAPE,
+  },
   rig: {
-    title: 'Rigging',
+    tab: TAB.RIG,
+    title: 'Rig',
     action: 'Generate rig',
     result: NODE_KIND.RIG_PREVIEW,
     source: NODE_KIND.MODEL_SOURCE,
-    needs: STAGE.MODEL,
+    needs: STAGE.TEXTURE,
   },
   animation: {
+    tab: TAB.ANIMATION,
     title: 'Animation',
     action: 'Generate animation',
     result: NODE_KIND.ANIMATION_PREVIEW,
     source: NODE_KIND.RIG_SOURCE,
     needs: STAGE.RIG,
   },
+}
+
+export function getTabStages(tab: Tab): Stage[] {
+  return STAGE_ORDER.filter((stage) => STAGE_SPECS[stage].tab === tab)
+}
+
+/** For messages, for example "Texture in the 3D model tab". */
+export function describeStage(stage: Stage): string {
+  const { title, tab } = STAGE_SPECS[stage]
+  return `${title} in the ${TAB_TITLES[tab]} tab`
 }
 
 // ponytail: one node per kind, so the kind is also the node id. Add ids when users can add nodes.
@@ -225,9 +283,17 @@ function collectUpstream(kind: NodeKind, links: Link[], visited = new Set<NodeKi
   return [...upstream, kind]
 }
 
+/** A link stays in one stage, or carries the result of a stage into the stage that needs it. */
+function canCrossStages(source: NodeKind, target: NodeKind): boolean {
+  const { stage } = NODE_SPECS[target]
+  const { needs } = STAGE_SPECS[stage]
+  if (NODE_SPECS[source].stage === stage) return true
+  return needs !== undefined && STAGE_SPECS[needs].result === source
+}
+
 export function canConnect(link: Link, links: Link[]): boolean {
   if (!isNodeKind(link.source) || !isNodeKind(link.target)) return false
-  if (NODE_SPECS[link.source].stage !== NODE_SPECS[link.target].stage) return false
+  if (!canCrossStages(link.source, link.target)) return false
   const output = NODE_SPECS[link.source].output
   const input = NODE_SPECS[link.target].inputs.find((port) => port.id === link.targetHandle)
   if (!output || !input || !input.accepts.includes(output.type)) return false
@@ -277,7 +343,9 @@ function findProblem(kind: NodeKind, links: Link[], settings: PipelineSettings):
 
 /** Only nodes that lead to the result of the stage run. Image editing is skipped when there is no prompt. */
 export function planRun({ stage, links, settings }: RunRequest): RunPlan {
-  const kinds = collectUpstream(STAGE_SPECS[stage].result, links)
+  const kinds = collectUpstream(STAGE_SPECS[stage].result, links).filter(
+    (kind) => NODE_SPECS[kind].stage === stage
+  )
   const canEdit = hasPrompt(settings) && isLinked(links, NODE_KIND.EDIT_IMAGE, PORT.TEXT)
   const problems = kinds.flatMap((kind) => {
     const message = findProblem(kind, links, settings)

@@ -6,11 +6,9 @@ interface SourceSettingsProps {
 }
 
 export function SourceSettings({ kind }: SourceSettingsProps) {
-  const { title, isReady } = useStageSource(kind)
+  const { origin, isReady } = useStageSource(kind)
 
   return (
-    <p className="node-hint">
-      {isReady ? `Ready, from the ${title} tab.` : `Waiting for the ${title} tab.`}
-    </p>
+    <p className="node-hint">{isReady ? `Ready, from ${origin}.` : `Waiting for ${origin}.`}</p>
   )
 }

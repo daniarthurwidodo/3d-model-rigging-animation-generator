@@ -17,7 +17,7 @@ Status: Done
 
 | Tab | Nodes |
 |---|---|
-| 3D model | Image, Prompt, Edit image, Generate 3D, Model result |
+| 3D model | Image, Prompt, Edit image, Generate shape, Shape result, Texture, Model result |
 | Rigging | 3D model, Rig check, Rig, Rig result |
 | Animation | Rigged model, Animate, Animation result |
 
@@ -28,18 +28,20 @@ Status: Done
 - React Flow draws the canvas. `usePipelineStore` holds the nodes, links, settings and node statuses.
 - `inertia/lib/pipeline.ts` holds the rules: `NODE_SPECS` (ports and stage of each node), `STAGE_SPECS`,
   `canConnect` and `planRun`. The server uses the same rules.
+- A tab shows nodes. A stage is one paid run. The 3D model tab has two stages: shape and texture. The other
+  tabs have one each.
 - `inertia/lib/node_states.ts` decides which statuses to clear:
-  - An edit keeps the finished result of that tab, because the edit does not change it.
-  - A new run clears its own tab and the later tabs, because they used the old result.
+  - An edit keeps the finished result of that stage, because the edit does not change it.
+  - A new run clears its own stage and the later stages, because they used the old result.
 - Each node type exists once, so its type is also its ID.
 
 ## Acceptance criteria
 
 - [x] Each tab shows only its own nodes.
-- [x] A link with a wrong type, to an occupied port, in a loop or between tabs is rejected.
+- [x] A link with a wrong type, to an occupied port, in a loop or to an unrelated stage is rejected.
 - [x] Without a prompt, Edit image is skipped.
 - [x] A tab cannot run before the tab before it has a result. The user sees what to do.
 - [x] A node with a missing link or an invalid setting shows a message, and nothing runs.
 - [x] Settings are locked during a run.
-- [x] An edit keeps the finished result. A new run clears the later tabs.
+- [x] An edit keeps the finished result. A new run clears the later stages.
 - [x] The canvas works in light and dark mode.

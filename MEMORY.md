@@ -13,6 +13,8 @@ next person time. Keep entries short. Correct or remove entries that are no long
   request.
 - **Three tabs with separate runs and costs.** The user checks the model before paying for the rig, and the rig
   before paying for animations.
+- **Shape first, then texture.** Tripo has no free 3D preview. Separate runs cost the same in total ($0.20 and
+  $0.10 on H3.1), and a bad shape costs $0.10 less.
 - **A prompt with an image edits the image first.** Tripo's H series image-to-model has no prompt field.
 - **The look is minimal:** Ant Design, Remix Icon, Barlow and Asap Regular, neutral colors, light and dark mode.
 

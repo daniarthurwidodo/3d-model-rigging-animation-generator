@@ -1,15 +1,15 @@
 import { hasResult } from '~/lib/node_states'
-import { STAGE_ORDER, STAGE_SPECS } from '~/lib/pipeline'
+import { getTabStages, TAB_ORDER, TAB_TITLES } from '~/lib/pipeline'
 import { usePipelineStore } from '~/stores/use_pipeline_store'
 
 export function useStageTabs() {
-  const activeStage = usePipelineStore((state) => state.activeStage)
-  const setActiveStage = usePipelineStore((state) => state.setActiveStage)
+  const activeTab = usePipelineStore((state) => state.activeTab)
+  const setActiveTab = usePipelineStore((state) => state.setActiveTab)
   const nodeStates = usePipelineStore((state) => state.nodeStates)
-  const stages = STAGE_ORDER.map((stage) => ({
-    stage,
-    title: STAGE_SPECS[stage].title,
-    isDone: hasResult(nodeStates, stage),
+  const tabs = TAB_ORDER.map((tab) => ({
+    tab,
+    title: TAB_TITLES[tab],
+    isDone: getTabStages(tab).every((stage) => hasResult(nodeStates, stage)),
   }))
-  return { stages, activeStage, setActiveStage }
+  return { tabs, activeTab, setActiveTab }
 }

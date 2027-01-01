@@ -12,11 +12,12 @@ import {
 
 /**
  * US cents, from https://developers.tripo3d.ai/en/pricing.md (read 2027-01-01).
- * Generation prices include the standard texture.
+ * Generation prices are without texture. Adding the standard texture later costs the same in total.
  */
-const IMAGE_TO_MODEL_CENTS: Record<ModelVersion, number> = { 'H3.1': 30, 'H3.5': 40 }
-const TEXT_TO_MODEL_CENTS: Record<ModelVersion, number> = { 'H3.1': 20, 'H3.5': 40 }
+const IMAGE_TO_MODEL_CENTS: Record<ModelVersion, number> = { 'H3.1': 20, 'H3.5': 30 }
+const TEXT_TO_MODEL_CENTS: Record<ModelVersion, number> = { 'H3.1': 10, 'H3.5': 30 }
 const EDIT_IMAGE_CENTS = 5
+const TEXTURE_CENTS = 10
 const RIG_CENTS = 25
 const ANIMATION_CENTS = 10
 
@@ -38,6 +39,7 @@ const PRICE_RULES: Partial<Record<NodeKind, PriceRule>> = {
       detail: `${modelVersion}, from ${isFromText ? 'text' : 'image'}`,
     }
   },
+  texture: () => ({ cents: TEXTURE_CENTS, detail: 'Standard' }),
   rigCheck: () => ({ cents: 0, detail: 'Free' }),
   rig: () => ({ cents: RIG_CENTS, detail: 'Skeleton' }),
   animate: ({ settings }) => ({

@@ -1,8 +1,8 @@
 import { test } from '@japa/runner'
 import { canConnect, planRun, STAGE } from '../../inertia/lib/pipeline.js'
-import { MOCK_LINKS, MOCK_SETTINGS, MODEL_LINKS } from './fixtures.js'
+import { MOCK_LINKS, MOCK_SETTINGS, SHAPE_LINKS } from './fixtures.js'
 
-const MODEL_REQUEST = { stage: STAGE.MODEL, links: MOCK_LINKS, settings: MOCK_SETTINGS }
+const SHAPE_REQUEST = { stage: STAGE.SHAPE, links: MOCK_LINKS, settings: MOCK_SETTINGS }
 
 test.group('canConnect', () => {
   test('accepts every link of the default flows', ({ assert }) => {
@@ -19,22 +19,27 @@ test.group('canConnect', () => {
     assert.isFalse(canConnect({ ...sourceToRig, source: 'toString' }, []))
   })
 
-  test('rejects a link between two stages', ({ assert }) => {
+  test('allows only the result of a stage to link to the next stage', ({ assert }) => {
     const generateToRigCheck = { source: 'generate', target: 'rigCheck', targetHandle: 'model' }
+    const generateToTexture = { source: 'generate', target: 'texture', targetHandle: 'model' }
     assert.isFalse(canConnect(generateToRigCheck, []))
+    assert.isFalse(canConnect(generateToTexture, []))
+    assert.isTrue(canConnect({ ...generateToTexture, source: 'shapePreview' }, []))
   })
 })
 
 test.group('planRun', () => {
   test('runs only the nodes of the chosen stage', ({ assert }) => {
     const kinds = (stage: (typeof STAGE)[keyof typeof STAGE]) =>
-      planRun({ ...MODEL_REQUEST, stage }).steps.map((step) => step.kind)
+      planRun({ ...SHAPE_REQUEST, stage }).steps.map((step) => step.kind)
+    assert.notInclude(kinds(STAGE.SHAPE), 'texture')
+    assert.deepEqual(kinds(STAGE.TEXTURE), ['texture', 'modelPreview'])
     assert.deepEqual(kinds(STAGE.RIG), ['modelSource', 'rigCheck', 'rig', 'rigPreview'])
     assert.deepEqual(kinds(STAGE.ANIMATION), ['rigSource', 'animate', 'animationPreview'])
   })
 
   test('skips image editing without a prompt', ({ assert }) => {
-    const { steps, problems } = planRun(MODEL_REQUEST)
+    const { steps, problems } = planRun(SHAPE_REQUEST)
     assert.isEmpty(problems)
     const skipped = steps.filter((step) => step.isSkipped).map((step) => step.kind)
     assert.sameMembers(skipped, ['prompt', 'editImage'])
@@ -42,10 +47,10 @@ test.group('planRun', () => {
 
   test('runs inputs before the nodes that use them', ({ assert }) => {
     const settings = { ...MOCK_SETTINGS, prompt: { text: 'red armor' } }
-    const { steps } = planRun({ ...MODEL_REQUEST, settings })
+    const { steps } = planRun({ ...SHAPE_REQUEST, settings })
     assert.isTrue(steps.every((step) => !step.isSkipped))
     const order = steps.map((step) => step.kind as string)
-    MODEL_LINKS.forEach((link) =>
+    SHAPE_LINKS.forEach((link) =>
       assert.isBelow(order.indexOf(link.source), order.indexOf(link.target))
     )
   })
@@ -59,7 +64,7 @@ test.group('planRun', () => {
     const links = MOCK_LINKS.filter((link) => link.source !== 'image')
     const kinds = (stage: (typeof STAGE)[keyof typeof STAGE]) =>
       planRun({ stage, links, settings }).problems.map((problem) => problem.kind)
-    assert.sameMembers(kinds(STAGE.MODEL), ['editImage', 'generate'])
+    assert.sameMembers(kinds(STAGE.SHAPE), ['editImage', 'generate'])
     assert.isEmpty(kinds(STAGE.RIG))
     assert.deepEqual(kinds(STAGE.ANIMATION), ['animate'])
   })
@@ -67,14 +72,25 @@ test.group('planRun', () => {
   test('requires text when the prompt is the only source', ({ assert }) => {
     const links = [
       { source: 'prompt', target: 'generate', targetHandle: 'source' },
-      { source: 'generate', target: 'modelPreview', targetHandle: 'model' },
+      { source: 'generate', target: 'shapePreview', targetHandle: 'model' },
     ]
-    const request = { ...MODEL_REQUEST, links }
+    const request = { ...SHAPE_REQUEST, links }
     const settings = { ...MOCK_SETTINGS, prompt: { text: 'a knight' } }
     assert.deepEqual(
       planRun(request).problems.map((problem) => problem.kind),
       ['prompt']
     )
     assert.isEmpty(planRun({ ...request, settings }).problems)
+  })
+
+  test('rig and animation need a chosen model, but no earlier run', ({ assert }) => {
+    const none = { modelId: null }
+    const settings = { ...MOCK_SETTINGS, modelSource: none, rigSource: none }
+    const kinds = (stage: (typeof STAGE)[keyof typeof STAGE], chosen = MOCK_SETTINGS) =>
+      planRun({ stage, links: MOCK_LINKS, settings: chosen }).problems.map(({ kind }) => kind)
+    assert.deepEqual(kinds(STAGE.RIG, settings), ['modelSource'])
+    assert.deepEqual(kinds(STAGE.ANIMATION, settings), ['rigSource'])
+    assert.isEmpty(kinds(STAGE.RIG))
+    assert.isEmpty(kinds(STAGE.ANIMATION))
   })
 })

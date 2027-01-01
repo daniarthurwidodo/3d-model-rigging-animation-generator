@@ -4,9 +4,11 @@ import { CostDialog } from '~/components/cost/cost_dialog'
 import { StageTabs } from '~/components/stage_tabs'
 import { ICON_SIZE } from '~/components/ui/icon_size'
 import { usePipelineRun } from '~/hooks/use_pipeline_run'
+import { STAGE_SPECS } from '~/lib/pipeline'
 
 export function Toolbar() {
-  const { isRunning, isReviewing, action, review, cancelReview, confirm, reset } = usePipelineRun()
+  const run = usePipelineRun()
+  const { isRunning, next, repeat, review } = run
 
   return (
     <header className="toolbar">
@@ -16,20 +18,30 @@ export function Toolbar() {
       <Button
         type="text"
         icon={<RiResetLeftLine size={ICON_SIZE} />}
-        onClick={reset}
+        onClick={run.reset}
         disabled={isRunning}
       >
         Reset
       </Button>
+      {repeat.map((stage) => (
+        <Button key={stage} onClick={() => review(stage)} disabled={isRunning}>
+          {STAGE_SPECS[stage].action} again
+        </Button>
+      ))}
       <Button
         type="primary"
         icon={<RiSparklingLine size={ICON_SIZE} />}
-        onClick={review}
+        onClick={() => review(next)}
         disabled={isRunning}
       >
-        {isRunning ? 'Generating…' : action}
+        {isRunning ? 'Generating…' : STAGE_SPECS[next].action}
       </Button>
-      <CostDialog isOpen={isReviewing} onCancel={cancelReview} onConfirm={confirm} />
+      <CostDialog
+        stage={run.reviewStage}
+        isOpen={run.isReviewing}
+        onCancel={run.cancelReview}
+        onConfirm={run.confirm}
+      />
     </header>
   )
 }

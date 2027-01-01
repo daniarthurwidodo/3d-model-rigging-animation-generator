@@ -36,10 +36,12 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 
 ## Ideas
 
+- Four views (front, left, back, right) before the shape, for $0.10.
 - Open a result in Blender.
 - Save several characters as projects.
 
 ## Done
 
 - [x] Node canvas with three tabs ([01](docs/prd/01-node-canvas.md))
+- [x] Shape first, then texture, in mock mode ([03](docs/prd/03-3d-model-generation.md))
 - [x] Cost review with prices from the server ([02](docs/prd/02-cost-review.md))

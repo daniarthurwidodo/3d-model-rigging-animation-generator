@@ -15,7 +15,7 @@ export function PipelineCanvas() {
     edges,
     isLocked,
     colorMode,
-    activeStage,
+    activeTab,
     changeNodes,
     changeEdges,
     connect,
@@ -25,7 +25,7 @@ export function PipelineCanvas() {
   return (
     <ReactFlow
       // A new key per tab makes React Flow fit the nodes of that tab.
-      key={activeStage}
+      key={activeTab}
       nodes={nodes}
       edges={edges}
       nodeTypes={NODE_TYPES}

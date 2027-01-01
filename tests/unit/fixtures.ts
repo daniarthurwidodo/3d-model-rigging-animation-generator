@@ -4,14 +4,21 @@ export const MOCK_SETTINGS: PipelineSettings = {
   image: { url: '/sample.svg', name: 'Sample' },
   prompt: { text: '' },
   generate: { modelVersion: 'H3.1', faceLimit: 50_000 },
+  modelSource: { modelId: 'sample-model' },
+  rigSource: { modelId: 'sample-rigged' },
   animate: { presets: ['walk'] },
 }
 
-export const MODEL_LINKS: Link[] = [
+export const SHAPE_LINKS: Link[] = [
   { source: 'image', target: 'editImage', targetHandle: 'image' },
   { source: 'prompt', target: 'editImage', targetHandle: 'text' },
   { source: 'editImage', target: 'generate', targetHandle: 'source' },
-  { source: 'generate', target: 'modelPreview', targetHandle: 'model' },
+  { source: 'generate', target: 'shapePreview', targetHandle: 'model' },
+]
+
+export const TEXTURE_LINKS: Link[] = [
+  { source: 'shapePreview', target: 'texture', targetHandle: 'model' },
+  { source: 'texture', target: 'modelPreview', targetHandle: 'model' },
 ]
 
 export const RIG_LINKS: Link[] = [
@@ -25,4 +32,9 @@ export const ANIMATION_LINKS: Link[] = [
   { source: 'animate', target: 'animationPreview', targetHandle: 'model' },
 ]
 
-export const MOCK_LINKS: Link[] = [...MODEL_LINKS, ...RIG_LINKS, ...ANIMATION_LINKS]
+export const MOCK_LINKS: Link[] = [
+  ...SHAPE_LINKS,
+  ...TEXTURE_LINKS,
+  ...RIG_LINKS,
+  ...ANIMATION_LINKS,
+]

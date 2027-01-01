@@ -11,6 +11,10 @@ function EditImageSettings() {
   return <p className="node-hint">Applies the prompt. Skipped if empty.</p>
 }
 
+function TextureSettings() {
+  return <p className="node-hint">Adds color and materials to the shape.</p>
+}
+
 function RigCheckSettings() {
   return <p className="node-hint">Checks that the model can be rigged.</p>
 }
@@ -24,6 +28,8 @@ export const NODE_SETTINGS: Record<NodeKind, ComponentType<{ kind: NodeKind }>> 
   prompt: PromptSettings,
   editImage: EditImageSettings,
   generate: GenerateSettings,
+  shapePreview: PreviewSettings,
+  texture: TextureSettings,
   modelPreview: PreviewSettings,
   modelSource: SourceSettings,
   rigCheck: RigCheckSettings,

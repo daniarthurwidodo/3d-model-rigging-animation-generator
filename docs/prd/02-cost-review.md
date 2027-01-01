@@ -11,15 +11,16 @@ tested against fake responses.
 
 **User flow.**
 
-1. Select Generate in a tab.
-2. Read the cost of that tab only.
+1. Select an action, such as Generate shape or Add texture.
+2. Read the cost of that stage only.
 3. Confirm or cancel.
 
 | Step | Price |
 |---|---|
 | Edit image (Seedream v5) | $0.05 |
-| Generate 3D from an image, with standard texture | H3.1 $0.30, H3.5 $0.40 |
-| Generate 3D from text, with standard texture | H3.1 $0.20, H3.5 $0.40 |
+| Generate shape from an image, no texture | H3.1 $0.20, H3.5 $0.30 |
+| Generate shape from text, no texture | H3.1 $0.10, H3.5 $0.30 |
+| Texture, standard | $0.10 |
 | Rig check | Free |
 | Rig | $0.25 |
 | Animation | $0.10 each |
@@ -39,7 +40,7 @@ Source: <https://developers.tripo3d.ai/en/pricing.md>, read on 2027-01-01.
 
 ## Acceptance criteria
 
-- [x] The default totals are $0.30 for the model, $0.25 for the rig and $0.10 for one animation.
+- [x] The default totals are $0.20 for the shape, $0.10 for the texture, $0.25 for the rig and $0.10 for one animation.
 - [x] A prompt adds $0.05. Skipped steps are not priced.
 - [x] Nothing runs before the user confirms.
 - [x] If the balance is too low, Confirm is disabled and the missing amount is shown.
