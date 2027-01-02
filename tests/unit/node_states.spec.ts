@@ -4,6 +4,7 @@ import {
   clearStepsOf,
   findMissingResult,
   getTabActions,
+  isTabDone,
   type NodeStates,
 } from '../../inertia/lib/node_states.js'
 import { STAGE, TAB } from '../../inertia/lib/pipeline.js'
@@ -47,5 +48,16 @@ test.group('node states', () => {
     assert.deepEqual(withShape, { next: STAGE.TEXTURE, repeat: [STAGE.SHAPE] })
     const withTexture = getTabActions({ shapePreview: done, modelPreview: done }, TAB.MODEL)
     assert.deepEqual(withTexture, { next: STAGE.TEXTURE, repeat: [STAGE.SHAPE] })
+  })
+
+  test('a tab is done when all its stages have a result', ({ assert }) => {
+    assert.isFalse(isTabDone({}, TAB.MODEL))
+    assert.isFalse(isTabDone({ shapePreview: done }, TAB.MODEL))
+    assert.isTrue(isTabDone({ shapePreview: done, modelPreview: done }, TAB.MODEL))
+  })
+
+  test('the preview tab has no stages, so it has no actions and is never done', ({ assert }) => {
+    assert.throws(() => getTabActions({}, TAB.PREVIEW), /no stages/)
+    assert.isFalse(isTabDone({ shapePreview: done, modelPreview: done }, TAB.PREVIEW))
   })
 })

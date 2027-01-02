@@ -87,7 +87,8 @@ app/modules/          backend modules, one flat folder each
 app/middleware/       shared by all modules
 app/exceptions/       shared by all modules
 inertia/pages/        page layout only
-inertia/components/   markup: ui/ is shared, pipeline/ and cost/ are features
+inertia/components/   markup: ui/ is shared, pipeline/, cost/ and preview/ are features.
+                        `workspace.tsx` picks the canvas or the Preview tab
 inertia/hooks/        state and logic for components
 inertia/stores/       canvas state
 inertia/api/          requests to this server
@@ -103,8 +104,8 @@ tests/unit/           tests and fixtures
   throw an `Exception` with a status. The exception handler makes `{ error: { code, message, details } }`.
   Request bodies have no envelope.
 - To add a module, create its folder and import its `routes.ts` in `start/routes.ts`.
-- The server and the tests import `pipeline.ts`, `node_states.ts`, `estimate.ts` and `envelope.ts` from `inertia/lib/`.
-  Keep these files free of React, browser APIs and the `~/` alias.
+- The server and the tests import `pipeline.ts`, `node_states.ts`, `estimate.ts`, `envelope.ts` and
+  `animation_retarget.ts` from `inertia/lib/`. Keep these files free of React, browser APIs and the `~/` alias.
 
 **To add a node:** add it to `NODE_KIND` and `NODE_SPECS` in `pipeline.ts`, `NODE_SETTINGS`, `KIND_ICONS`, and the
 default nodes and links in `mock_pipeline.ts`. If it costs money, add a rule in `pricing_service.ts`. TypeScript

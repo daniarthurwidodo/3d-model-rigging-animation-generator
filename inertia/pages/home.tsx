@@ -1,6 +1,6 @@
 import { Head } from '@inertiajs/react'
-import { PipelineCanvas } from '~/components/pipeline/pipeline_canvas'
 import { Toolbar } from '~/components/toolbar'
+import { Workspace } from '~/components/workspace'
 
 export default function Home() {
   return (
@@ -9,7 +9,7 @@ export default function Home() {
       <div className="studio">
         <Toolbar />
         <main className="canvas">
-          <PipelineCanvas />
+          <Workspace />
         </main>
       </div>
     </>

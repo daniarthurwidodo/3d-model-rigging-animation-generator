@@ -1,10 +1,15 @@
-import { RiBodyScanLine, RiBox3Line, RiCheckLine, RiRunLine } from '@remixicon/react'
+import { RiBodyScanLine, RiBox3Line, RiCheckLine, RiEyeLine, RiRunLine } from '@remixicon/react'
 import { Tabs } from 'antd'
 import { ICON_SIZE } from '~/components/ui/icon_size'
 import { useStageTabs } from '~/hooks/use_stage_tabs'
 import type { Tab } from '~/lib/pipeline'
 
-const TAB_ICONS = { model: RiBox3Line, rig: RiBodyScanLine, animation: RiRunLine }
+const TAB_ICONS = {
+  model: RiBox3Line,
+  rig: RiBodyScanLine,
+  animation: RiRunLine,
+  preview: RiEyeLine,
+}
 
 export function StageTabs() {
   const { tabs, activeTab, setActiveTab } = useStageTabs()

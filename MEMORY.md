@@ -50,4 +50,21 @@ next person time. Keep entries short. Correct or remove entries that are no long
   and its shape cost $0.25.
 - **fal.ai has Tripo's shape models, but not its texture, rig or animation steps.** It can predict costs. See
   `docs/fal-vs-tripo.md`.
+- **The 404 page shows in development too.** Server errors show the debug page in development and a page in
+  production. Set in `app/exceptions/handler.ts`.
+- **The Preview tab is not a stage tab.** It has no stages, so `getTabActions` throws for it and the toolbar hides
+  the run buttons.
+- **Tripo Studio MCP and the API use different credits.** The MCP (`https://msapi.tripo3d.ai/mcp`, OAuth) spends
+  Studio credits. This app's API key spends API credits. The MCP cannot read the balance or the real charge.
+- **The free Tripo plan can rig.** Tested on 2027-01-01 through the MCP: HD v2.5 shape, 2K texture and rig
+  (`biped`, spec `vrm`, 55 bones named `J_Bip_*`). Export is limited to HD v2.5 and 15 models each month.
+- **Tripo's MCP GLB uses Meshopt and quantization.** Godot 4.8 cannot import it. Decompress it with
+  `@gltf-transform` (`dequantize` and remove `EXT_meshopt_compression`). three.js opens it without changes.
+- **Tripo characters face +X.** The free Quaternius clips face +X too, so retarget first and turn the model for
+  display only.
+- **A single front view gives a wrong back.** The texture of the back was dark and did not match the drawing.
+- **Free shared animations:** Quaternius Universal Animation Library, Standard, CC0. In Godot, give both skeletons
+  a `BoneMap` with `SkeletonProfileHumanoid`. The importer renames `Jog_Fwd_Loop` to `Jog_Fwd` and sets looping.
+- **three.js retargeting** (`SkeletonUtils.retargetClip`) needs `localOffsets` when the two rigs rest in different
+  ways, and it needs the sanitized bone names (no dots).
 - **Tripo upload tokens** expire after about 1 hour. Upload the image just before you use it.

@@ -66,8 +66,15 @@ export function findMissingResult(states: NodeStates, stage: Stage) {
 /** `next` is the main action of a tab. `repeat` has the earlier stages that can run again. */
 export function getTabActions(states: NodeStates, tab: Tab): { next: Stage; repeat: Stage[] } {
   const stages = getTabStages(tab)
+  if (stages.length === 0) throw new Error(`The ${tab} tab has no stages.`)
   const next = stages.find((stage) => !hasResult(states, stage)) ?? stages[stages.length - 1]
   return { next, repeat: stages.slice(0, stages.indexOf(next)) }
+}
+
+/** A tab with no stages, such as the preview tab, is never done. */
+export function isTabDone(states: NodeStates, tab: Tab): boolean {
+  const stages = getTabStages(tab)
+  return stages.length > 0 && stages.every((stage) => hasResult(states, stage))
 }
 
 function getKinds(states: NodeStates, stage: Stage, status: NodeStatus): NodeKind[] {

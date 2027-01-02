@@ -10,15 +10,22 @@ export type Stage = (typeof STAGE)[keyof typeof STAGE]
 /** From first to last. Later stages can use the results of earlier ones. */
 export const STAGE_ORDER: Stage[] = [STAGE.SHAPE, STAGE.TEXTURE, STAGE.RIG, STAGE.ANIMATION]
 
-export const TAB = { MODEL: 'model', RIG: 'rig', ANIMATION: 'animation' } as const
+export const TAB = {
+  MODEL: 'model',
+  RIG: 'rig',
+  ANIMATION: 'animation',
+  PREVIEW: 'preview',
+} as const
 export type Tab = (typeof TAB)[keyof typeof TAB]
 
-export const TAB_ORDER: Tab[] = [TAB.MODEL, TAB.RIG, TAB.ANIMATION]
+/** The preview tab has no stages. It shows results and runs nothing. */
+export const TAB_ORDER: Tab[] = [TAB.MODEL, TAB.RIG, TAB.ANIMATION, TAB.PREVIEW]
 
 export const TAB_TITLES: Record<Tab, string> = {
   model: '3D model',
   rig: 'Rigging',
   animation: 'Animation',
+  preview: 'Preview',
 }
 
 export const NODE_KIND = {

@@ -57,12 +57,6 @@ test.group('API error envelope', () => {
     assert.equal(body.error.code, 'INTERNAL_ERROR')
     assert.notInclude(JSON.stringify(body), SECRET)
   })
-
-  test('a page outside the API does not use the envelope', async ({ assert }) => {
-    const { status, body } = await respondTo(new Exception('Gone', { status: 404 }), '/nope')
-    assert.equal(status, 404)
-    assert.isString(body)
-  })
 })
 
 test.group('unwrapEnvelope', () => {

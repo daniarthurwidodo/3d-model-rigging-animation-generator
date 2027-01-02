@@ -6,7 +6,7 @@ Status: Done
 
 **Problem.** Tools such as Tripo Studio hide the steps between an image and an animated character.
 
-**Goal.** The user sees each step as a node, in three tabs: 3D model, Rigging and Animation.
+**Goal.** The user sees each step as a node, in three tabs: 3D model, Rigging and Animation. A fourth tab, Preview, shows results in 3D.
 
 **User flow.**
 
@@ -30,7 +30,7 @@ Status: Done
 - `inertia/lib/pipeline.ts` holds the rules: `NODE_SPECS` (ports and stage of each node), `STAGE_SPECS`,
   `canConnect` and `planRun`. The server uses the same rules.
 - A tab shows nodes. A stage is one paid run. The 3D model tab has two stages: shape and texture. The other
-  tabs have one each.
+  tabs have one each. The Preview tab has no nodes and no stages, so it has no run buttons and no "done" mark.
 - `inertia/lib/node_states.ts` decides which statuses to clear:
   - An edit keeps the finished result of that stage, because the edit does not change it.
   - A new run clears its own stage and the later stages of the same tab, because they used the old result.

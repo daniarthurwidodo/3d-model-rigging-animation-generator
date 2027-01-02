@@ -1,5 +1,13 @@
 import { test } from '@japa/runner'
-import { canConnect, planRun, STAGE } from '../../inertia/lib/pipeline.js'
+import {
+  canConnect,
+  getTabStages,
+  planRun,
+  STAGE,
+  TAB,
+  TAB_ORDER,
+  TAB_TITLES,
+} from '../../inertia/lib/pipeline.js'
 import { MOCK_LINKS, MOCK_SETTINGS, SHAPE_LINKS } from './fixtures.js'
 
 const SHAPE_REQUEST = { stage: STAGE.SHAPE, links: MOCK_LINKS, settings: MOCK_SETTINGS }
@@ -92,5 +100,18 @@ test.group('planRun', () => {
     assert.deepEqual(kinds(STAGE.ANIMATION, settings), ['rigSource'])
     assert.isEmpty(kinds(STAGE.RIG))
     assert.isEmpty(kinds(STAGE.ANIMATION))
+  })
+})
+
+test.group('tabs', () => {
+  test('the preview tab comes last and has a title', ({ assert }) => {
+    assert.equal(TAB_ORDER[TAB_ORDER.length - 1], TAB.PREVIEW)
+    assert.equal(TAB_TITLES[TAB.PREVIEW], 'Preview')
+  })
+
+  test('only the preview tab has no stages', ({ assert }) => {
+    for (const tab of TAB_ORDER) {
+      assert.equal(getTabStages(tab).length === 0, tab === TAB.PREVIEW)
+    }
   })
 })

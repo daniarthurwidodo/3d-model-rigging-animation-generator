@@ -13,19 +13,16 @@ export default class HttpExceptionHandler extends ExceptionHandler {
   protected debug = !app.inProduction
 
   /**
-   * Status pages are used to display a custom HTML pages for certain error
-   * codes. You might want to enable them in production only, but feel
-   * free to enable them in development as well.
+   * The 404 page shows in development too. Server errors keep the debug page there,
+   * because it has the stack trace.
    */
-  protected renderStatusPages = app.inProduction
+  protected renderStatusPages = true
 
-  /**
-   * Status pages is a collection of error code range and a callback
-   * to return the HTML contents to send as a response.
-   */
   protected statusPages: Record<StatusPageRange, StatusPageRenderer> = {
     '404': (error, { inertia }) => inertia.render('errors/not_found', { error }),
-    '500..599': (error, { inertia }) => inertia.render('errors/server_error', { error }),
+    ...(app.inProduction && {
+      '500..599': (error, { inertia }) => inertia.render('errors/server_error', { error }),
+    }),
   }
 
   /** API errors always use the JSON envelope. Pages use the default HTML response. */

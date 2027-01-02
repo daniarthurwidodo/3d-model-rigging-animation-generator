@@ -11,7 +11,8 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 
 ## Later
 
-- [ ] Show models in 3D and download GLB. ([06](docs/prd/06-preview-and-export.md))
+- [ ] Show real results in the 3D preview, and add the GLB download. The preview works with sample files.
+      ([06](docs/prd/06-preview-and-export.md))
 - [ ] Run the real rig check and rig. ([04](docs/prd/04-rigging.md))
 - [ ] Run real animations. ([05](docs/prd/05-animation.md))
 
@@ -23,7 +24,8 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
       ([03](docs/prd/03-3d-model-generation.md))
 - [ ] What is the world of the game? It decides the art style and the themes of the prompt template.
       ([03](docs/prd/03-3d-model-generation.md))
-- [ ] Where do the shared animations come from, and does the license allow use in a game?
+- [ ] Get more free clips. The Quaternius Standard pack (CC0) has 46. Its Pro version, Library 2 and Mixamo are
+      other free or cheap sources. Check each license.
 
 ## Small fixes
 
@@ -31,12 +33,18 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 - [ ] Let the user remove or rename models in the list.
 - [ ] Ask before Reset, when results cost real money.
 - [ ] Add a favicon. The browser asks for one and gets HTTP 404.
-- [ ] Load large frontend packages only when needed. The two main files are about 500 kB with gzip.
+- [ ] Load large frontend packages only when needed. The home file is about 700 kB before gzip. The 3D preview
+      already loads on demand.
 
 ## Before the app goes online
 
 - [ ] Add login (`@adonisjs/auth` was removed because nothing used it) and a spending limit for each user.
 - [ ] Turn on the content security policy in `config/shield.ts`.
+
+- [ ] The 3D preview shows only the sample character. Read the result files from the server when real generation
+      exists.
+- [ ] Tripo's GLB from the MCP uses Meshopt compression, and Godot 4.8 cannot import it. Check the GLB from the
+      API before the download button is built.
 
 ## Ideas
 
@@ -48,6 +56,13 @@ Work from top to bottom. Each item links to its PRD. Move finished items to Done
 - Save several characters as projects.
 
 ## Done
+
+- [x] Styled 404 page for unknown pages, in development and production. `/api/` paths keep the JSON envelope.
+
+- [x] Preview tab with a large 3D viewer, a skeleton switch and a clip picker (Jog, Run), with sample files
+      ([06](docs/prd/06-preview-and-export.md))
+- [x] Test a Tripo character in Godot 4.8 on a computer with the free plan: shape, rig and a free animation.
+      The phone test is still open.
 
 - [x] Backend modules `estimates`, `tripo` and `health`, with a lint rule for the borders.
 - [x] AdonisJS 7, Inertia 3 and Vite 8. `npm audit` reports 0 issues on 2027-01-01.
