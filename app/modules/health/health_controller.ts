@@ -2,6 +2,6 @@ import type { HttpContext } from '@adonisjs/core/http'
 
 export default class HealthController {
   handle({ response }: HttpContext) {
-    return response.json({ status: 'ok' })
+    return response.json({ data: { status: 'ok' } })
   }
 }

@@ -33,6 +33,8 @@ Source: <https://developers.tripo3d.ai/en/pricing.md>, read on 2027-01-01.
 
 - `POST /api/estimates` receives the stage, links and settings. It returns the price lines, total, balance
   and balance after the run.
+- Success is `{ data }`. Failure is `{ error: { code, message, details } }`, and `details` lists the invalid
+  fields. See `inertia/lib/envelope.ts`.
 - The server calculates the price in `app/modules/estimates/pricing_service.ts`. The browser never sends a price.
 - `app/modules/tripo/tripo_client.ts` reads `GET /v3/account/balance`. One Tripo credit is one US cent.
 - The dialog gets a new estimate each time it opens, so it does not show an old balance.
@@ -52,4 +54,5 @@ Source: <https://developers.tripo3d.ai/en/pricing.md>, read on 2027-01-01.
 - [x] A temporary error in the balance request is tried again. A wrong key is not.
 - [x] If the estimate fails, the user sees the reason and can try again.
 - [x] The server rejects invalid links and settings with HTTP 422.
+- [x] An expired session shows a clear message. An unexpected server error does not show internal details.
 - [ ] The balance is correct with a real API key.

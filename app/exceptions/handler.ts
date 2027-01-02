@@ -1,6 +1,9 @@
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
+import { createErrorEnvelope } from '#exceptions/error_envelope'
+
+const API_PREFIX = '/api/'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
@@ -25,12 +28,11 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     '500..599': (error, { inertia }) => inertia.render('errors/server_error', { error }),
   }
 
-  /**
-   * The method is used for handling errors and returning
-   * response to the client
-   */
+  /** API errors always use the JSON envelope. Pages use the default HTML response. */
   async handle(error: unknown, ctx: HttpContext) {
-    return super.handle(error, ctx)
+    if (!ctx.request.url().startsWith(API_PREFIX)) return super.handle(error, ctx)
+    const httpError = this.toHttpError(error)
+    ctx.response.status(httpError.status).send(createErrorEnvelope(httpError))
   }
 
   /**

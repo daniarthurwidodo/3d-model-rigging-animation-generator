@@ -99,9 +99,12 @@ tests/unit/           tests and fixtures
 - In a module: `*_controller.ts` is HTTP only, `*_validator.ts` checks the request shape, `*_service.ts` holds the
   rules, `routes.ts` defines the routes and `index.ts` exports what other modules can use.
 - A module imports another module only from `#modules/<name>/index`. ESLint checks static imports, not `import()`.
+- Every `/api/` response uses the envelope in `inertia/lib/envelope.ts`. A controller returns `{ data }`. To fail,
+  throw an `Exception` with a status. The exception handler makes `{ error: { code, message, details } }`.
+  Request bodies have no envelope.
 - To add a module, create its folder and import its `routes.ts` in `start/routes.ts`.
-- The server and the tests import `pipeline.ts`, `node_states.ts` and `estimate.ts` from `inertia/lib/`. Keep
-  these files free of React, browser APIs and the `~/` alias.
+- The server and the tests import `pipeline.ts`, `node_states.ts`, `estimate.ts` and `envelope.ts` from `inertia/lib/`.
+  Keep these files free of React, browser APIs and the `~/` alias.
 
 **To add a node:** add it to `NODE_KIND` and `NODE_SPECS` in `pipeline.ts`, `NODE_SETTINGS`, `KIND_ICONS`, and the
 default nodes and links in `mock_pipeline.ts`. If it costs money, add a rule in `pricing_service.ts`. TypeScript

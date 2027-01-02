@@ -11,6 +11,7 @@ next person time. Keep entries short. Correct or remove entries that are no long
 - **AdonisJS with Inertia, in one app.** It replaced a first version with Express and a separate client.
 - **The backend is a modular monolith.** It is one app with borders between modules, so real generation or a second
   3D service can be added without changes to the other modules. Rules shared with the browser stay in `inertia/lib/`.
+- **API responses have an envelope, requests do not.** File uploads are multipart and cannot use a JSON envelope.
 - **The frontend folder stays `inertia/`.** It was renamed to `client/` and changed back at the developer's
   request.
 - **Three tabs with separate runs and costs.** The user checks the model before paying for the rig, and the rig

@@ -1,10 +1,6 @@
-const XSRF_COOKIE = 'XSRF-TOKEN'
-const FALLBACK_ERROR = 'Something went wrong. Try again.'
+import { unwrapEnvelope } from '~/lib/envelope'
 
-interface ErrorBody {
-  message?: string
-  errors?: { message: string }[]
-}
+const XSRF_COOKIE = 'XSRF-TOKEN'
 
 function readCookie(name: string): string {
   const prefix = `${name}=`
@@ -12,13 +8,12 @@ function readCookie(name: string): string {
   return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : ''
 }
 
-async function readError(response: Response): Promise<string> {
+async function readBody(response: Response): Promise<unknown> {
   try {
-    const body = (await response.json()) as ErrorBody
-    return body.message ?? body.errors?.[0]?.message ?? FALLBACK_ERROR
+    return await response.json()
   } catch {
-    // The body is not JSON, for example a proxy error page.
-    return FALLBACK_ERROR
+    // The body is not JSON, for example a proxy error page. unwrapEnvelope shows a general message.
+    return null
   }
 }
 
@@ -32,6 +27,5 @@ export async function postJson<T>(path: string, payload: unknown): Promise<T> {
     },
     body: JSON.stringify(payload),
   })
-  if (!response.ok) throw new Error(await readError(response))
-  return (await response.json()) as T
+  return unwrapEnvelope<T>(await readBody(response))
 }
